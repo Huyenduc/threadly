@@ -38,9 +38,14 @@
       "typedRoutes": true
     },
     "splash": {
-      "image": "./src/assets/images/icon.png",
+      "image": "./assets/images/logo-light.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "imageWidth": 250,
+      "backgroundColor": "#FFFFFF",
+      "dark": {
+        "image": "./assets/images/logo-dark.png",
+        "backgroundColor": "#000000"
+      }
     },
     "extra": {
       "router": {},
