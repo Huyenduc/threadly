@@ -1,10 +1,8 @@
 import { Colors } from "@/constants/Colors";
+import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { authUserAtom } from "@/state/global";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
-import { useRouter } from "expo-router";
-import { useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -23,8 +21,7 @@ export default function SignInScreen() {
   const colorScheme = useColorScheme() ?? "light";
   const colors = Colors[colorScheme];
   const isDark = colorScheme === "dark";
-  const router = useRouter();
-  const setAuthUser = useSetAtom(authUserAtom);
+  const { signIn } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -55,13 +52,12 @@ export default function SignInScreen() {
         return;
       }
 
-      setAuthUser({
+      await signIn({
         id: response.data.user.id,
         name: response.data.user.name,
         email: response.data.user.email,
         photo: response.data.user.photo,
       });
-      router.replace("/");
     } catch (error) {
       console.error("Google sign-in error:", error);
       setErrorMessage("Could not sign in with Google. Please try again.");
