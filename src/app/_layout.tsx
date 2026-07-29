@@ -9,31 +9,16 @@ import {
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
-import { useCallback, useState } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { isLoading: isAuthLoading, isSignedIn } = useAuth();
-  const [hasAnimationFinished, setHasAnimationFinished] = useState(false);
-  const [isNativeSplashHidden, setIsNativeSplashHidden] = useState(false);
-  useFonts({
+  const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
-  const isAnimatedSplashVisible =
-    isAuthLoading || !hasAnimationFinished || !isNativeSplashHidden;
-
-  const handleSplashLayout = useCallback(() => {
-    SplashScreen.hideAsync().finally(() => {
-      setIsNativeSplashHidden(true);
-    });
-  }, []);
+  const isAppReady = !isAuthLoading && (areFontsLoaded || fontError !== null);
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -41,25 +26,12 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
-          {isAnimatedSplashVisible ? (
-            <AnimatedSplashScreen
-              colorScheme={colorScheme === "dark" ? "dark" : "light"}
-              loop={isAuthLoading}
-              onAnimationFinish={() => setHasAnimationFinished(true)}
-              onLayout={handleSplashLayout}
-            />
-          ) : (
+          <AnimatedSplashScreen
+            colorScheme={colorScheme === "dark" ? "dark" : "light"}
+            isAppReady={isAppReady}
+          >
             <RootLayoutNav isSignedIn={isSignedIn} />
-          )}
-          <StatusBar
-            style={
-              isAnimatedSplashVisible
-                ? colorScheme === "dark"
-                  ? "light"
-                  : "dark"
-                : "auto"
-            }
-          />
+          </AnimatedSplashScreen>
         </ThemeProvider>
       </TabBarProvider>
     </GestureHandlerRootView>

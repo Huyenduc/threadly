@@ -1,5 +1,9 @@
 import LottieView from "lottie-react-native";
-import { StyleSheet, View, type ViewProps } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import type { ReactNode } from "react";
+import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 const splashAnimations = {
   light: require("@/assets/lotties/splash-light.json"),
@@ -7,45 +11,71 @@ const splashAnimations = {
 };
 
 type AnimatedSplashScreenProps = {
+  children: ReactNode;
   colorScheme: "light" | "dark";
-  loop: boolean;
-  onAnimationFinish: () => void;
-  onLayout: ViewProps["onLayout"];
+  isAppReady: boolean;
 };
 
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Fast refresh can call this more than once.
+});
+
 export function AnimatedSplashScreen({
+  children,
   colorScheme,
-  loop,
-  onAnimationFinish,
-  onLayout,
+  isAppReady,
 }: AnimatedSplashScreenProps) {
+  const [isNativeSplashHidden, setNativeSplashHidden] = useState(false);
+  const [isAnimationComplete, setAnimationComplete] = useState(false);
+  const isSplashVisible =
+    !isAppReady || !isNativeSplashHidden || !isAnimationComplete;
+
+  const handleLayout = useCallback(() => {
+    SplashScreen.hideAsync().finally(() => {
+      setNativeSplashHidden(true);
+    });
+  }, []);
+
   return (
-    <View
-      accessibilityLabel="Loading application"
-      accessibilityRole="progressbar"
-      onLayout={onLayout}
-      style={[
-        styles.container,
-        colorScheme === "dark" ? styles.dark : styles.light,
-      ]}
-    >
-      <LottieView
-        autoPlay
-        loop={loop}
-        onAnimationFinish={(isCancelled) => {
-          if (!isCancelled) {
-            onAnimationFinish();
-          }
-        }}
-        resizeMode="contain"
-        source={splashAnimations[colorScheme]}
-        style={styles.animation}
+    <View style={styles.root}>
+      {isAppReady && children}
+      {isSplashVisible && (
+        <View
+          accessibilityLabel="Loading application"
+          accessibilityRole="progressbar"
+          onLayout={handleLayout}
+          style={[
+            styles.container,
+            colorScheme === "dark" ? styles.dark : styles.light,
+          ]}
+        >
+          <LottieView
+            autoPlay
+            loop={!isAppReady}
+            onAnimationFinish={(isCancelled) => {
+              if (!isCancelled) {
+                setAnimationComplete(true);
+              }
+            }}
+            resizeMode="contain"
+            source={splashAnimations[colorScheme]}
+            style={styles.animation}
+          />
+        </View>
+      )}
+      <StatusBar
+        style={
+          isSplashVisible ? (colorScheme === "dark" ? "light" : "dark") : "auto"
+        }
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   container: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",

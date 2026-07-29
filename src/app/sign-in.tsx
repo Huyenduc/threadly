@@ -1,12 +1,11 @@
 import { Colors } from "@/constants/Colors";
 import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -109,7 +108,11 @@ export default function SignInScreen() {
             {isSigningIn ? (
               <ActivityIndicator color="#4285f4" size="small" />
             ) : (
-              <FontAwesome name="google" size={20} color="#4285f4" />
+              <Image
+                contentFit="contain"
+                source={require("../assets/icons/google.svg")}
+                style={styles.googleIcon}
+              />
             )}
           </View>
           <Text
@@ -150,8 +153,8 @@ const styles = StyleSheet.create({
     paddingTop: 32,
   },
   logoWrap: {
-    width: 96,
-    height: 96,
+    width: 116,
+    height: 116,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
@@ -159,8 +162,8 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   logo: {
-    width: 58,
-    height: 58,
+    width: 78,
+    height: 78,
     borderRadius: 14,
   },
   title: {
@@ -196,6 +199,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: "#ffffff",
     marginRight: 12,
+  },
+  googleIcon: {
+    width: 20,
+    height: 20,
   },
   googleButtonText: {
     fontSize: 16,
