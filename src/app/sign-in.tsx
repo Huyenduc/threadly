@@ -1,6 +1,5 @@
-import { Colors } from "@/constants/Colors";
 import { useAuth } from "@/hooks/useAuth";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useTheme } from "@/hooks/useThemeColor";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
@@ -17,9 +16,7 @@ const GOOGLE_WEB_CLIENT_ID =
   "210248619580-jopdae58n4g4kmpg3n8p2hlrn2mb4qom.apps.googleusercontent.com";
 
 export default function SignInScreen() {
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = Colors[colorScheme];
-  const isDark = colorScheme === "dark";
+  const { colors, isDark } = useTheme();
   const { signIn } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -46,7 +43,7 @@ export default function SignInScreen() {
       });
 
       const response = await GoogleSignin.signIn();
-
+      console.log("Google sign-in response:", response);
       if (response.type === "cancelled") {
         return;
       }
@@ -131,7 +128,7 @@ export default function SignInScreen() {
           </Text>
         ) : null}
 
-        <Text style={[styles.terms, { color: colors.icon }]}>
+        <Text style={[styles.terms, { color: colors.tabIconDefault }]}>
           By continuing, you agree to our Terms and Privacy Policy.
         </Text>
       </View>

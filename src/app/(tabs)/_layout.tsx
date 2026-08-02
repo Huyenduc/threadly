@@ -1,11 +1,10 @@
 import { HapticTab } from "@/components/HapticTab";
-import { Colors } from "@/constants/Colors";
 import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   useShowTabBar,
   useTabBarAnimatedStyle,
 } from "@/hooks/useTabBarAnimation";
+import { useTheme } from "@/hooks/useThemeColor";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -37,7 +36,7 @@ function AnimatedTabBar(props: BottomTabBarProps) {
 }
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -45,12 +44,12 @@ export default function TabLayout() {
     <Tabs
       tabBar={(props) => <AnimatedTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveTintColor: colors.tint,
         headerShown: false,
         tabBarShowLabel: false,
         tabBarButton: HapticTab,
         tabBarStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].background,
+          backgroundColor: colors.background,
           height: TAB_BAR_HEIGHT,
           paddingTop: 10,
           ...(insets.bottom === 0 ? { paddingBottom: 3 } : {}),
@@ -87,7 +86,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <View
               style={{
-                backgroundColor: Colors[colorScheme ?? "light"].bgIcon,
+                backgroundColor: colors.bgIcon,
                 borderRadius: 10,
                 width: 50,
                 height: 40,
@@ -122,7 +121,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="mypage"
+        name="(mypage)"
         options={{
           title: "My Page",
           tabBarIcon: ({ color, size, focused }) => (

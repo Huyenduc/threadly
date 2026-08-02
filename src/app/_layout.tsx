@@ -1,7 +1,7 @@
 import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
 import { TabBarProvider } from "@/contexts/TabBarContext";
 import { useAuth } from "@/hooks/useAuth";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useTheme } from "@/hooks/useThemeColor";
 import {
   DarkTheme,
   DefaultTheme,
@@ -13,7 +13,7 @@ import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const { isDark } = useTheme();
   const { isLoading: isAuthLoading, isSignedIn } = useAuth();
   const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
@@ -23,9 +23,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <TabBarProvider>
-        <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-        >
+        <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
           <AnimatedSplashScreen isAppReady={isAppReady}>
             <RootLayoutNav isSignedIn={isSignedIn} />
           </AnimatedSplashScreen>

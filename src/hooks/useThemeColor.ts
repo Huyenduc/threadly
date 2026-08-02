@@ -4,9 +4,13 @@
  */
 
 import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useColorScheme } from "react-native";
 
-export function useThemeColor() {
+export function useTheme() {
   const theme = useColorScheme() ?? "light";
-  return Colors[theme];
+  return {
+    theme,
+    colors: Colors[theme],
+    isDark: theme === "dark",
+  };
 }
