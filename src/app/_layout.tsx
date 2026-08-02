@@ -26,10 +26,7 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
-          <AnimatedSplashScreen
-            colorScheme={colorScheme === "dark" ? "dark" : "light"}
-            isAppReady={isAppReady}
-          >
+          <AnimatedSplashScreen isAppReady={isAppReady}>
             <RootLayoutNav isSignedIn={isSignedIn} />
           </AnimatedSplashScreen>
         </ThemeProvider>
@@ -48,7 +45,10 @@ function RootLayoutNav({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <Stack>
       <Stack.Protected guard={isSignedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, animation: "fade" }}
+        />
         <Stack.Screen
           name="new-post"
           options={{
@@ -59,7 +59,10 @@ function RootLayoutNav({ isSignedIn }: { isSignedIn: boolean }) {
         />
       </Stack.Protected>
       <Stack.Protected guard={!isSignedIn}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="sign-in"
+          options={{ headerShown: false, animation: "fade_from_bottom" }}
+        />
       </Stack.Protected>
       <Stack.Screen name="+not-found" />
     </Stack>

@@ -1,6 +1,7 @@
-import LottieView from "lottie-react-native";
+import { useColorScheme } from "@/hooks/useColorScheme.web";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import LottieView from "lottie-react-native";
 import type { ReactNode } from "react";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -12,7 +13,6 @@ const splashAnimations = {
 
 type AnimatedSplashScreenProps = {
   children: ReactNode;
-  colorScheme: "light" | "dark";
   isAppReady: boolean;
 };
 
@@ -22,11 +22,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 
 export function AnimatedSplashScreen({
   children,
-  colorScheme,
   isAppReady,
 }: AnimatedSplashScreenProps) {
   const [isNativeSplashHidden, setNativeSplashHidden] = useState(false);
   const [isAnimationComplete, setAnimationComplete] = useState(false);
+  const colorScheme = useColorScheme();
+
   const isSplashVisible =
     !isAppReady || !isNativeSplashHidden || !isAnimationComplete;
 
