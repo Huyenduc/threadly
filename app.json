@@ -11,7 +11,10 @@
     "ios": {
       "bundleIdentifier": "com.socialthreads.app",
       "googleServicesFile": "./credentials/dev/GoogleService-Info.plist",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.socialthreads.app",
@@ -33,15 +36,32 @@
       "expo-web-browser",
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "useModularHeaders": true
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./src/assets/images/logo_black.png",
+          "imageWidth": 150,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#000000",
+            "image": "./src/assets/images/logo_white.png"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
-    },
-    "splash": {
-      "image": "./src/assets/images/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#000000"
     },
     "extra": {
       "router": {},

@@ -1,6 +1,7 @@
+import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
 import { TabBarProvider } from "@/contexts/TabBarContext";
+import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { isLoginAtom } from "@/state/global";
 import {
   DarkTheme,
   DefaultTheme,
@@ -8,55 +9,60 @@ import {
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
-import { useAtomValue } from "jotai";
-import { useEffect } from "react";
+import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
+  const { isLoading: isAuthLoading, isSignedIn } = useAuth();
+  const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
+  const isAppReady = !isAuthLoading && (areFontsLoaded || fontError !== null);
 
   return (
-    <GestureHandlerRootView>
+    <GestureHandlerRootView style={styles.root}>
       <TabBarProvider>
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
-          <RootLayoutNav />
-          <StatusBar style="auto" />
+          <AnimatedSplashScreen isAppReady={isAppReady}>
+            <RootLayoutNav isSignedIn={isSignedIn} />
+          </AnimatedSplashScreen>
         </ThemeProvider>
       </TabBarProvider>
     </GestureHandlerRootView>
   );
 }
 
-function RootLayoutNav() {
-  const isLogin = useAtomValue(isLoginAtom);
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
 
+function RootLayoutNav({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <Stack>
-      <Stack.Protected guard={isLogin}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Protected guard={isSignedIn}>
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, animation: "fade" }}
+        />
+        <Stack.Screen
+          name="new-post"
+          options={{
+            headerShown: false,
+            presentation: "modal",
+            animation: "slide_from_bottom",
+          }}
+        />
       </Stack.Protected>
-      <Stack.Protected guard={!isLogin}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      <Stack.Protected guard={!isSignedIn}>
+        <Stack.Screen
+          name="sign-in"
+          options={{ headerShown: false, animation: "fade_from_bottom" }}
+        />
       </Stack.Protected>
       <Stack.Screen name="+not-found" />
     </Stack>

@@ -1,9 +1,8 @@
-import { atom } from "jotai";
-import { loadable } from "jotai/utils";
-
 import type { LanguageCode } from "@/i18n";
 import { atomWithMMKV } from "@/libs/mmkv";
 import { atomWithSecureStore } from "@/libs/secureStore";
+import { atom } from "jotai";
+import { loadable } from "jotai/utils";
 
 export type AuthUser = {
   id: string;
