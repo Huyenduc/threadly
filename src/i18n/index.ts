@@ -22,3 +22,14 @@ i18n
 
 export default i18n;
 export type LanguageCode = keyof typeof resources;
+
+export const LANGUAGES: { code: LanguageCode; label: string }[] = [
+  {
+    code: "vi",
+    label: "Tiếng Việt",
+  },
+  {
+    code: "en",
+    label: "English",
+  },
+] as const;

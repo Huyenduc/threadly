@@ -88,6 +88,7 @@ function SettingRow({
   return (
     <Pressable
       accessibilityRole="button"
+      hitSlop={20}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
     >
