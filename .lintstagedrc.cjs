@@ -1,6 +1,6 @@
 module.exports = {
   "**/*.{js,jsx,ts,tsx}": [
-    "yarn check-lint",
-    "bash -c \"yarn typecheck\""
-  ]
-}
+    "biome check --write --no-errors-on-unmatched",
+    "bash -c \"yarn typecheck\"",
+  ],
+};

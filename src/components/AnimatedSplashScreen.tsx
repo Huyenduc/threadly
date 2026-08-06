@@ -1,9 +1,10 @@
-import { useColorScheme } from "@/hooks/useColorScheme.web";
+import { useTheme } from "@/hooks/useThemeColor";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import LottieView from "lottie-react-native";
 import type { ReactNode } from "react";
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 
 const splashAnimations = {
@@ -26,7 +27,8 @@ export function AnimatedSplashScreen({
 }: AnimatedSplashScreenProps) {
   const [isNativeSplashHidden, setNativeSplashHidden] = useState(false);
   const [isAnimationComplete, setAnimationComplete] = useState(false);
-  const colorScheme = useColorScheme();
+  const { isDark } = useTheme();
+  const { t } = useTranslation();
 
   const isSplashVisible =
     !isAppReady || !isNativeSplashHidden || !isAnimationComplete;
@@ -42,13 +44,10 @@ export function AnimatedSplashScreen({
       {isAppReady && children}
       {isSplashVisible && (
         <View
-          accessibilityLabel="Loading application"
+          accessibilityLabel={t("common.loadingApplication")}
           accessibilityRole="progressbar"
           onLayout={handleLayout}
-          style={[
-            styles.container,
-            colorScheme === "dark" ? styles.dark : styles.light,
-          ]}
+          style={[styles.container, isDark ? styles.dark : styles.light]}
         >
           <LottieView
             autoPlay
@@ -59,15 +58,13 @@ export function AnimatedSplashScreen({
               }
             }}
             resizeMode="contain"
-            source={splashAnimations[colorScheme]}
+            source={splashAnimations[isDark ? "dark" : "light"]}
             style={styles.animation}
           />
         </View>
       )}
       <StatusBar
-        style={
-          isSplashVisible ? (colorScheme === "dark" ? "light" : "dark") : "auto"
-        }
+        style={isSplashVisible ? (isDark ? "light" : "dark") : "auto"}
       />
     </View>
   );

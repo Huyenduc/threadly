@@ -1,11 +1,10 @@
 import { HapticTab } from "@/components/HapticTab";
-import { Colors } from "@/constants/Colors";
 import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   useShowTabBar,
   useTabBarAnimatedStyle,
 } from "@/hooks/useTabBarAnimation";
+import { useTheme } from "@/hooks/useThemeColor";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -13,6 +12,7 @@ import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BottomTabBar } from "@react-navigation/bottom-tabs";
 import { Tabs, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,20 +37,21 @@ function AnimatedTabBar(props: BottomTabBarProps) {
 }
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <Tabs
       tabBar={(props) => <AnimatedTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveTintColor: colors.tint,
         headerShown: false,
         tabBarShowLabel: false,
         tabBarButton: HapticTab,
         tabBarStyle: {
-          backgroundColor: Colors[colorScheme ?? "light"].background,
+          backgroundColor: colors.background,
           height: TAB_BAR_HEIGHT,
           paddingTop: 10,
           ...(insets.bottom === 0 ? { paddingBottom: 3 } : {}),
@@ -61,7 +62,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(drawer)"
         options={{
-          title: "Home",
+          title: t("home.title"),
           tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
               size={31}
@@ -74,7 +75,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="search"
         options={{
-          title: "Search",
+          title: t("search.title"),
           tabBarIcon: ({ color }) => (
             <Octicons name="search" size={28} color={color} />
           ),
@@ -83,11 +84,11 @@ export default function TabLayout() {
       <Tabs.Screen
         name="empty"
         options={{
-          title: "New Post",
+          title: t("newPost.title"),
           tabBarIcon: ({ color }) => (
             <View
               style={{
-                backgroundColor: Colors[colorScheme ?? "light"].bgIcon,
+                backgroundColor: colors.surface,
                 borderRadius: 10,
                 width: 50,
                 height: 40,
@@ -111,7 +112,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: "Heart",
+          title: t("activity.title"),
           tabBarIcon: ({ color, size, focused }) => (
             <Octicons
               size={size}
@@ -122,9 +123,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="mypage"
+        name="(mypage)"
         options={{
-          title: "My Page",
+          title: t("profile.title"),
           tabBarIcon: ({ color, size, focused }) => (
             <FontAwesome6
               size={size}

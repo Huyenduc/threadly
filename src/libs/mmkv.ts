@@ -40,15 +40,32 @@ function subscribe(
  * @param {T} initialValue The initial value of the atom.
  * @returns {import("jotai").Atom<T>} A Jotai atom synchronized with MMKV storage.
  */
-export const atomWithMMKV = <T>(key: string, initialValue: T) =>
-  atomWithStorage<T>(
-    key,
-    initialValue,
-    createJSONStorage<T>(() => ({
-      getItem,
-      setItem,
-      removeItem,
-      subscribe,
-    })),
-    { getOnInit: true },
-  );
+export const atomWithMMKV = <T>(key: string, initialValue: T) => {
+  return {
+    atom: atomWithStorage<T>(
+      key,
+      initialValue,
+      createJSONStorage<T>(() => ({
+        getItem,
+        setItem,
+        removeItem,
+        subscribe,
+      })),
+      { getOnInit: true },
+    ),
+    get: (): T => {
+      const str = getItem(key);
+      if (str) {
+        try {
+          return JSON.parse(str) as T;
+        } catch {
+          return initialValue;
+        }
+      }
+      return initialValue;
+    },
+    set: (value: T) => {
+      setItem(key, JSON.stringify(value));
+    },
+  };
+};

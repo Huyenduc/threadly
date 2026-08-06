@@ -1,11 +1,13 @@
 import { useTabBarAnimation } from "@/hooks/useTabBarAnimation";
 import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 export default function HomeScreen() {
   const { handleScroll, scrollRef, showTabBar } = useTabBarAnimation();
+  const { t } = useTranslation();
 
   useFocusEffect(
     useCallback(() => {
@@ -29,10 +31,10 @@ export default function HomeScreen() {
           }`}
           style={styles.item}
         >
-          <Text style={styles.text}>Item {index + 1}</Text>
-          <Text style={styles.subtext}>
-            Scroll down to hide the tab bar, scroll up to show it again
+          <Text style={styles.text}>
+            {t("home.item", { number: index + 1 })}
           </Text>
+          <Text style={styles.subtext}>{t("home.scrollHint")}</Text>
         </View>
       ))}
     </Animated.ScrollView>

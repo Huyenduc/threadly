@@ -1,0 +1,75 @@
+const en = {
+  common: {
+    appName: "Threads",
+    loadingApplication: "Loading application",
+    ok: "OK",
+    cancel: "Cancel",
+  },
+
+  auth: {
+    login: "Login",
+    logout: "Logout",
+    loggingOut: "Logging out...",
+    subtitle: "Sign in to continue your conversations, posts, and profile.",
+    signInError: "Could not sign in with Google. Please try again.",
+    signingIn: "Signing in...",
+    continueWithGoogle: "Continue with Google",
+    terms: "By continuing, you agree to our Terms and Privacy Policy.",
+  },
+
+  home: {
+    title: "Home",
+    welcome: "Welcome",
+    item: "Item {{number}}",
+    scrollHint: "Scroll down to hide the tab bar, scroll up to show it again",
+  },
+
+  search: {
+    title: "Search",
+    screen: "Search Screen",
+  },
+
+  newPost: {
+    title: "New Post",
+    prompt: "Create a new post...",
+  },
+
+  activity: {
+    title: "Activity",
+    screen: "Activity Screen",
+  },
+
+  profile: {
+    title: "My Page",
+  },
+
+  language: {
+    title: "Language",
+  },
+
+  notifications: {
+    title: "Notifications",
+    description: "Notification settings",
+  },
+
+  settings: {
+    title: "Settings",
+    language: "Language",
+    notifications: "Notifications",
+  },
+
+  drawer: {
+    overview: "Overview",
+    user: "User",
+  },
+
+  notFound: {
+    title: "Oops!",
+    message: "This screen doesn't exist.",
+    goHome: "Go to home screen!",
+  },
+};
+
+export type TranslationSchema = typeof en;
+
+export default en;

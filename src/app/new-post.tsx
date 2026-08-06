@@ -1,10 +1,13 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 export default function NewPost() {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>New Post</Text>
-      <Text>Create a new post...</Text>
+      <Text style={styles.title}>{t("newPost.title")}</Text>
+      <Text>{t("newPost.prompt")}</Text>
     </View>
   );
 }
