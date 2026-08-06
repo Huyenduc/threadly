@@ -12,6 +12,7 @@ import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BottomTabBar } from "@react-navigation/bottom-tabs";
 import { Tabs, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,6 +40,7 @@ export default function TabLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <Tabs
@@ -60,7 +62,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(drawer)"
         options={{
-          title: "Home",
+          title: t("home.title"),
           tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
               size={31}
@@ -73,7 +75,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="search"
         options={{
-          title: "Search",
+          title: t("search.title"),
           tabBarIcon: ({ color }) => (
             <Octicons name="search" size={28} color={color} />
           ),
@@ -82,11 +84,11 @@ export default function TabLayout() {
       <Tabs.Screen
         name="empty"
         options={{
-          title: "New Post",
+          title: t("newPost.title"),
           tabBarIcon: ({ color }) => (
             <View
               style={{
-                backgroundColor: colors.bgIcon,
+                backgroundColor: colors.surface,
                 borderRadius: 10,
                 width: 50,
                 height: 40,
@@ -110,7 +112,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: "Heart",
+          title: t("activity.title"),
           tabBarIcon: ({ color, size, focused }) => (
             <Octicons
               size={size}
@@ -123,7 +125,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="(mypage)"
         options={{
-          title: "My Page",
+          title: t("profile.title"),
           tabBarIcon: ({ color, size, focused }) => (
             <FontAwesome6
               size={size}

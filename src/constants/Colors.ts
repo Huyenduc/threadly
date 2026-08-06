@@ -14,7 +14,10 @@ export const Colors = {
     tabIconDefault: "#687076",
     tabIconSelected: tintColorLight,
     border: "#eaeaea",
-    bgIcon: "#f5f5f5",
+    surface: "#f2f2f2",
+    checkboxIcon: "#FFFFFF",
+    checkboxDisabled: "#A8ADB1",
+    checkboxDisabledIcon: "#F5F5F5",
   },
   dark: {
     text: "#ECEDEE",
@@ -24,6 +27,9 @@ export const Colors = {
     tabIconDefault: "#9BA1A6",
     tabIconSelected: tintColorDark,
     border: "#3C3C43",
-    bgIcon: "#1f1f1f",
+    surface: "#282828",
+    checkboxIcon: "#000000",
+    checkboxDisabled: "#5F6368",
+    checkboxDisabledIcon: "#D0D3D6",
   },
 };

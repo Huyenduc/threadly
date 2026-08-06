@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import LottieView from "lottie-react-native";
 import type { ReactNode } from "react";
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 
 const splashAnimations = {
@@ -27,6 +28,7 @@ export function AnimatedSplashScreen({
   const [isNativeSplashHidden, setNativeSplashHidden] = useState(false);
   const [isAnimationComplete, setAnimationComplete] = useState(false);
   const { isDark } = useTheme();
+  const { t } = useTranslation();
 
   const isSplashVisible =
     !isAppReady || !isNativeSplashHidden || !isAnimationComplete;
@@ -42,7 +44,7 @@ export function AnimatedSplashScreen({
       {isAppReady && children}
       {isSplashVisible && (
         <View
-          accessibilityLabel="Loading application"
+          accessibilityLabel={t("common.loadingApplication")}
           accessibilityRole="progressbar"
           onLayout={handleLayout}
           style={[styles.container, isDark ? styles.dark : styles.light]}

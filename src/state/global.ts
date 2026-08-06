@@ -1,4 +1,4 @@
-import type { LanguageCode } from "@/i18n";
+import type { LanguageCode } from "@/i18n/config";
 import { atomWithMMKV } from "@/libs/mmkv";
 import { atomWithSecureStore } from "@/libs/secureStore";
 import { atom } from "jotai";
@@ -23,4 +23,4 @@ export const isLoginAtom = atom((get) => {
   return auth.state === "hasData" && Boolean(auth.data);
 });
 
-export const languageAtom = atomWithMMKV<LanguageCode>("language", "en");
+export const languageAtom = atomWithMMKV<LanguageCode | null>("language", null);

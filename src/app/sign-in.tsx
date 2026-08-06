@@ -3,6 +3,7 @@ import { useTheme } from "@/hooks/useThemeColor";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -18,8 +19,9 @@ const GOOGLE_WEB_CLIENT_ID =
 export default function SignInScreen() {
   const { colors, isDark } = useTheme();
   const { signIn } = useAuth();
+  const { t } = useTranslation();
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasSignInError, setHasSignInError] = useState(false);
 
   useEffect(() => {
     GoogleSignin.configure({
@@ -35,7 +37,7 @@ export default function SignInScreen() {
     }
 
     try {
-      setErrorMessage(null);
+      setHasSignInError(false);
       setIsSigningIn(true);
 
       await GoogleSignin.hasPlayServices({
@@ -56,7 +58,7 @@ export default function SignInScreen() {
       });
     } catch (error) {
       console.error("Google sign-in error:", error);
-      setErrorMessage("Could not sign in with Google. Please try again.");
+      setHasSignInError(true);
     } finally {
       setIsSigningIn(false);
     }
@@ -82,9 +84,11 @@ export default function SignInScreen() {
           />
         </View>
 
-        <Text style={[styles.title, { color: colors.text }]}>Threads</Text>
+        <Text style={[styles.title, { color: colors.text }]}>
+          {t("common.appName")}
+        </Text>
         <Text style={[styles.subtitle, { color: colors.icon }]}>
-          Sign in to continue your conversations, posts, and profile.
+          {t("auth.subtitle")}
         </Text>
       </View>
 
@@ -118,18 +122,18 @@ export default function SignInScreen() {
               { color: isDark ? "#11181c" : "#ffffff" },
             ]}
           >
-            {isSigningIn ? "Signing in..." : "Continue with Google"}
+            {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
           </Text>
         </Pressable>
 
-        {errorMessage ? (
+        {hasSignInError ? (
           <Text style={[styles.errorText, { color: "#ef4444" }]}>
-            {errorMessage}
+            {t("auth.signInError")}
           </Text>
         ) : null}
 
         <Text style={[styles.terms, { color: colors.tabIconDefault }]}>
-          By continuing, you agree to our Terms and Privacy Policy.
+          {t("auth.terms")}
         </Text>
       </View>
     </SafeAreaView>

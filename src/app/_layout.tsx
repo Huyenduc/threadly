@@ -2,6 +2,7 @@ import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
 import { TabBarProvider } from "@/contexts/TabBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useThemeColor";
+import "@/i18n"; // Initialize i18next once at app startup
 import {
   DarkTheme,
   DefaultTheme,

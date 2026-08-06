@@ -4,8 +4,8 @@ import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 type Props = {
-  value: boolean;
-  onValueChange: (value: boolean) => void;
+  value?: boolean;
+  onValueChange?: (value: boolean) => void;
   shape?: "square" | "circle";
   disabled?: boolean;
 };
@@ -22,10 +22,11 @@ export const Checkbox: FC<Props> = ({
   return (
     <Pressable
       style={({ pressed }) => ({
+        alignSelf: "flex-start",
         opacity: pressed ? 0.6 : 1,
       })}
-      onPress={() => onValueChange(!value)}
-      disabled={disabled}
+      onPress={() => onValueChange?.(!value)}
+      disabled={disabled || !onValueChange}
       hitSlop={10}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value, disabled }}

@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Bell, ChevronRight, Languages } from "lucide-react-native";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Pressable,
@@ -19,6 +20,7 @@ export default function SettingsScreen() {
   const { signOut } = useAuth();
   const router = useRouter();
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   const handleSignOut = async () => {
     if (isSigningOut) {
@@ -39,20 +41,20 @@ export default function SettingsScreen() {
         <SettingRow
           color={colors.text}
           icon={<Languages color={colors.icon} size={22} />}
-          label="Language"
+          label={t("settings.language")}
           onPress={() => router.push("/settings/language")}
         />
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
         <SettingRow
           color={colors.text}
           icon={<Bell color={colors.icon} size={22} />}
-          label="Notifications"
+          label={t("settings.notifications")}
           onPress={() => router.push("/settings/notifications")}
         />
       </View>
       <View style={[styles.section, { borderColor: colors.border }]}>
         <Pressable
-          accessibilityLabel="Log out"
+          accessibilityLabel={t("auth.logout")}
           accessibilityRole="button"
           disabled={isSigningOut}
           onPress={handleSignOut}
@@ -63,7 +65,7 @@ export default function SettingsScreen() {
         >
           <MaterialCommunityIcons color="#ef4444" name="logout" size={24} />
           <Text style={styles.logoutText}>
-            {isSigningOut ? "Logging out..." : "Log out"}
+            {isSigningOut ? t("auth.loggingOut") : t("auth.logout")}
           </Text>
           {isSigningOut ? (
             <ActivityIndicator color="#ef4444" size="small" />

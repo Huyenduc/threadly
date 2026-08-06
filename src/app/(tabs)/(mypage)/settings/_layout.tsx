@@ -1,8 +1,10 @@
 import { useTheme } from "@/hooks/useThemeColor";
 import { Stack } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 export default function SettingsLayout() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack
@@ -13,9 +15,12 @@ export default function SettingsLayout() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "Settings" }} />
-      <Stack.Screen name="language" options={{ title: "Language" }} />
-      <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+      <Stack.Screen name="index" options={{ title: t("settings.title") }} />
+      <Stack.Screen name="language" options={{ title: t("language.title") }} />
+      <Stack.Screen
+        name="notifications"
+        options={{ title: t("notifications.title") }}
+      />
     </Stack>
   );
 }
