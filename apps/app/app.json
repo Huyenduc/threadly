@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Threads",
-    "slug": "threads",
+    "name": "threadly",
+    "slug": "threadly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./src/assets/images/icon.png",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "bundleIdentifier": "com.socialthreads.app",
+      "bundleIdentifier": "com.hd.socialthreadly.dev",
       "googleServicesFile": "./credentials/dev/GoogleService-Info.plist",
       "supportsTablet": true,
       "infoPlist": {
@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "com.socialthreads.app",
+      "package": "com.hd.socialthreadly.dev",
       "googleServicesFile": "./credentials/dev/google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/icon.png",

@@ -1,50 +1,59 @@
-# Welcome to your Expo app 👋
+# Threadly
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Threadly is a pnpm/Turborepo monorepo containing the Expo application and shared configuration packages.
 
-## Get started
+## Requirements
 
-1. Install dependencies
+- Node.js 20 or newer
+- pnpm 9 (`corepack enable`)
 
-   ```bash
-   npm install
-   ```
+## Workspace layout
 
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+apps/
+  app/                    Expo / React Native application
+packages/
+  typescript-config/      Shared TypeScript configurations
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Getting started
 
-## Learn more
+Install dependencies from the repository root:
 
-To learn more about developing your project with Expo, look at the following resources:
+```sh
+pnpm install
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Start the Expo development server:
 
-## Join the community
+```sh
+pnpm dev
+```
 
-Join our community of developers creating universal apps.
+You can also run a platform directly:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```sh
+pnpm --filter @threadly/app start:android
+pnpm --filter @threadly/app start:ios
+pnpm --filter @threadly/app web
+```
+
+## Checks
+
+Run all workspace tasks from the repository root:
+
+```sh
+pnpm lint
+pnpm check-types
+pnpm build
+```
+
+`pnpm build` exports the Android bundle to `apps/app/dist`. Use `pnpm format` to format source files. Husky runs lint-staged before each commit; staged app files are checked with Biome and TypeScript.
+
+## Expo builds
+
+EAS configuration lives in `apps/app/eas.json`. Run EAS commands from the app workspace, for example:
+
+```sh
+pnpm --filter @threadly/app exec eas build --profile preview
+```
