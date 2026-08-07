@@ -2,7 +2,7 @@ import type { TranslationSchema } from "./en";
 
 const vi = {
   common: {
-    appName: "Threads",
+    appName: "Threadly",
     loadingApplication: "Đang tải ứng dụng",
     ok: "Đồng ý",
     cancel: "Hủy",
