@@ -1,6 +1,6 @@
 const en = {
   common: {
-    appName: "Threads",
+    appName: "Threadly",
     loadingApplication: "Loading application",
     ok: "OK",
     cancel: "Cancel",

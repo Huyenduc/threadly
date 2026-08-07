@@ -1,6 +1,8 @@
+const quote = (file) => `"${file.replaceAll('"', '\\"')}"`;
+
 module.exports = {
-  "**/*.{js,jsx,ts,tsx}": [
-    "biome check --write --no-errors-on-unmatched",
-    "bash -c \"yarn typecheck\"",
+  "apps/app/**/*.{js,jsx,ts,tsx,json}": (files) => [
+    `pnpm --filter @threadly/app exec biome check --write --no-errors-on-unmatched ${files.map(quote).join(" ")}`,
+    "pnpm --filter @threadly/app check-types",
   ],
 };
