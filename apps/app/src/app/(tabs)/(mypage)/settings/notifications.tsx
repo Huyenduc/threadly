@@ -1,5 +1,5 @@
 import { ThemedView } from "@/components/ThemedView";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
 

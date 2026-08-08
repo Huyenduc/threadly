@@ -1,13 +1,13 @@
 import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
 import { TabBarProvider } from "@/contexts/TabBarContext";
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import "@/i18n"; // Initialize i18next once at app startup
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
-} from "@react-navigation/native";
+} from "expo-router/react-navigation";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StyleSheet } from "react-native";

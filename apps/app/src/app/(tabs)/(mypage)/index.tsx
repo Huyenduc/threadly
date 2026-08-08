@@ -1,5 +1,5 @@
 import { ThemedView } from "@/components/ThemedView";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import { useRouter } from "expo-router";
 import { Search, Settings, SquareKanban } from "lucide-react-native";
 import {
