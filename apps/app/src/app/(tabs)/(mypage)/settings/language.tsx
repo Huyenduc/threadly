@@ -1,6 +1,6 @@
 import { Checkbox } from "@/components/Checkbox";
 import { ThemedView } from "@/components/ThemedView";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import { LANGUAGES, type LanguageCode } from "@/i18n/config";
 import { languageAtom } from "@/state/global";
 import { useAtom } from "jotai";

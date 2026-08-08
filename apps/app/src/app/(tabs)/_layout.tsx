@@ -4,12 +4,12 @@ import {
   useShowTabBar,
   useTabBarAnimatedStyle,
 } from "@/hooks/useTabBarAnimation";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { BottomTabBar } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
+import { BottomTabBar } from "expo-router/js-tabs";
 import { Tabs, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useThemeColor";
+import { useTheme } from "@/hooks/useTheme";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
@@ -45,7 +45,6 @@ export default function SignInScreen() {
       });
 
       const response = await GoogleSignin.signIn();
-      console.log("Google sign-in response:", response);
       if (response.type === "cancelled") {
         return;
       }
