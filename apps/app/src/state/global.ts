@@ -2,7 +2,7 @@ import type { LanguageCode } from "@/i18n/config";
 import { atomWithMMKV } from "@/libs/mmkv";
 import { atomWithSecureStore } from "@/libs/secureStore";
 import { atom } from "jotai";
-import { loadable } from "jotai/utils";
+import { unwrap } from "jotai/utils";
 
 export type AuthUser = {
   id: string;
@@ -16,11 +16,25 @@ export const authUserAtom = atomWithSecureStore<AuthUser | null>(
   null,
 );
 
-export const authUserLoadableAtom = loadable(authUserAtom);
+const AUTH_LOADING = Symbol("auth-loading");
+const unwrappedAuthUserAtom = unwrap(authUserAtom, () => AUTH_LOADING);
+
+export const authStateAtom = atom((get) => {
+  try {
+    const user = get(unwrappedAuthUserAtom);
+
+    if (user === AUTH_LOADING) {
+      return { user: null, isLoading: true, error: null };
+    }
+
+    return { user, isLoading: false, error: null };
+  } catch (error) {
+    return { user: null, isLoading: false, error };
+  }
+});
 
 export const isLoginAtom = atom((get) => {
-  const auth = get(authUserLoadableAtom);
-  return auth.state === "hasData" && Boolean(auth.data);
+  return Boolean(get(authStateAtom).user);
 });
 
 export const languageAtom = atomWithMMKV<LanguageCode | null>("language", null);

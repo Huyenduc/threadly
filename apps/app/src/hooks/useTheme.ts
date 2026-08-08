@@ -7,10 +7,12 @@ import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "react-native";
 
 export function useTheme() {
-  const theme = useColorScheme() ?? "light";
+  const isDark = useColorScheme() === "dark";
+  const theme = isDark ? "dark" : "light";
+
   return {
     theme,
     colors: Colors[theme],
-    isDark: theme === "dark",
+    isDark,
   };
 }

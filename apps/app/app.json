@@ -1,13 +1,12 @@
 {
   "expo": {
-    "name": "threadly",
+    "name": "Threadly",
     "slug": "threadly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./src/assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "com.hd.socialthreadly.dev",
       "googleServicesFile": "./credentials/dev/GoogleService-Info.plist",
@@ -58,7 +57,9 @@
             "image": "./src/assets/images/logo_white.png"
           }
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
