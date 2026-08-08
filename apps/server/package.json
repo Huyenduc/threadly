@@ -15,10 +15,11 @@
     "typecheck": "pnpm check-types"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.0.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.6",
+    "@prisma/adapter-pg": "^7.0.0",
     "@threadly/db": "workspace:*",
     "pg": "^8.0.0",
     "reflect-metadata": "^0.2.2",
