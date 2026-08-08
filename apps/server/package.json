@@ -1,0 +1,33 @@
+{
+  "name": "@threadly/server",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "nest start",
+    "start:prod": "node dist/main.js",
+    "lint": "biome lint src --no-errors-on-unmatched",
+    "format": "biome format src --write --no-errors-on-unmatched",
+    "check-lint": "biome check src --write --no-errors-on-unmatched",
+    "check-types": "tsc --noEmit",
+    "typecheck": "pnpm check-types"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/platform-express": "^11.0.1",
+    "@threadly/db": "workspace:*",
+    "pg": "^8.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@types/node": "^24.0.0",
+    "prisma": "^7.9.1",
+    "typescript": "5.9.2"
+  }
+}
