@@ -26,6 +26,18 @@
       }
     }
   },
+  "overrides": [
+    {
+      "include": ["apps/server/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
