@@ -5,12 +5,12 @@ import {
   SNAP_DURATION_MS,
   TAB_BAR_HEIGHT,
 } from "@/constants/tabBar";
-import { TabBarContext } from "@/contexts/TabBarContext";
+import { TabBarContext } from "@/providers/TabBarProvider";
 import { useCallback, useContext } from "react";
 import type Animated from "react-native-reanimated";
 import {
-  cancelAnimation,
   Easing,
+  cancelAnimation,
   scrollTo,
   useAnimatedRef,
   useAnimatedScrollHandler,

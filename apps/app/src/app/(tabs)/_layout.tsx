@@ -8,9 +8,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
+import { Tabs, useRouter } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { BottomTabBar } from "expo-router/js-tabs";
-import { Tabs, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -94,6 +94,8 @@ export default function TabLayout() {
                 height: 40,
                 justifyContent: "center",
                 alignItems: "center",
+                borderWidth: 1,
+                borderColor: colors.border,
               }}
             >
               <Octicons size={26} name={"plus"} color={color} />

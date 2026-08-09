@@ -4,11 +4,11 @@ import { prisma } from "../src/client";
 async function testDatabase() {
   try {
     const email = "demo@example.com";
-    const authUid = "demo-auth-uid";
+    const firebaseUid = "demo-firebase-uid";
 
     const user = await prisma.user.upsert({
       where: {
-        email_authUid: { email, authUid },
+        firebaseUid,
       },
       update: {
         profile: {
@@ -20,7 +20,7 @@ async function testDatabase() {
       },
       create: {
         email,
-        authUid,
+        firebaseUid,
         username: "demo",
         profile: {
           create: { name: "Demo User" },

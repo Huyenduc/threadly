@@ -9,32 +9,31 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Status {
+enum UserStatus {
   ACTIVE
   DEACTIVATED
   BANNED
 }
 
-enum Role {
+enum UserRole {
   ADMIN
   USER
 }
 
 model User {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email     String
-  authUid   String    @map("auth_uid")
-  username  String
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  status    Status    @default(ACTIVE)
-  role      Role      @default(USER)
-  deletedAt DateTime? @map("deleted_at")
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email       String?
+  firebaseUid String     @unique @map("firebase_uid")
+  username    String
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  status      UserStatus @default(ACTIVE)
+  role        UserRole   @default(USER)
+  deletedAt   DateTime?  @map("deleted_at")
 
   profile  UserProfile?
   settings UserSetting?
 
-  @@unique([email, authUid])
   @@index([email])
   @@map("users")
 }
@@ -68,7 +67,7 @@ model UserSetting {
   allowMentions     Boolean  @default(true) @map("allow_mentions")
   allowReplies      Boolean  @default(true) @map("allow_replies")
   pushNotifications Boolean  @default(true) @map("push_notifications")
-  language          String?  
+  language          String?
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 

@@ -33,7 +33,7 @@ export function AnimatedSplashScreen({
   const isSplashVisible =
     !isAppReady || !isNativeSplashHidden || !isAnimationComplete;
 
-  const handleLayout = useCallback(() => {
+  const handleAnimationLoaded = useCallback(() => {
     SplashScreen.hideAsync().finally(() => {
       setNativeSplashHidden(true);
     });
@@ -46,12 +46,12 @@ export function AnimatedSplashScreen({
         <View
           accessibilityLabel={t("common.loadingApplication")}
           accessibilityRole="progressbar"
-          onLayout={handleLayout}
           style={[styles.container, isDark ? styles.dark : styles.light]}
         >
           <LottieView
             autoPlay
             loop={!isAppReady}
+            onAnimationLoaded={handleAnimationLoaded}
             onAnimationFinish={(isCancelled) => {
               if (!isCancelled) {
                 setAnimationComplete(true);

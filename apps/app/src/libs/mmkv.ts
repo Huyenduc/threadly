@@ -1,19 +1,19 @@
 import { atomWithStorage, createJSONStorage } from "jotai/utils";
 import { createMMKV } from "react-native-mmkv";
 
-const storage = createMMKV();
+export const mmkvStorage = createMMKV();
 
 function getItem(key: string): string | null {
-  const value = storage.getString(key);
+  const value = mmkvStorage.getString(key);
   return value ? value : null;
 }
 
 function setItem(key: string, value: string): void {
-  storage.set(key, value);
+  mmkvStorage.set(key, value);
 }
 
 function removeItem(key: string): void {
-  storage.remove(key);
+  mmkvStorage.remove(key);
 }
 
 function subscribe(
@@ -26,7 +26,7 @@ function subscribe(
     }
   };
 
-  const { remove } = storage.addOnValueChangedListener(listener);
+  const { remove } = mmkvStorage.addOnValueChangedListener(listener);
 
   return () => {
     remove();

@@ -1,8 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -13,23 +12,12 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const GOOGLE_WEB_CLIENT_ID =
-  "210248619580-jopdae58n4g4kmpg3n8p2hlrn2mb4qom.apps.googleusercontent.com";
-
 export default function SignInScreen() {
   const { colors, isDark } = useTheme();
-  const { signIn } = useAuth();
+  const { signInWithGoogle } = useAuth();
   const { t } = useTranslation();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [hasSignInError, setHasSignInError] = useState(false);
-
-  useEffect(() => {
-    GoogleSignin.configure({
-      webClientId: GOOGLE_WEB_CLIENT_ID,
-      scopes: ["profile", "email"],
-      profileImageSize: 160,
-    });
-  }, []);
 
   const handleGoogleSignIn = async () => {
     if (isSigningIn) {
@@ -40,21 +28,7 @@ export default function SignInScreen() {
       setHasSignInError(false);
       setIsSigningIn(true);
 
-      await GoogleSignin.hasPlayServices({
-        showPlayServicesUpdateDialog: true,
-      });
-
-      const response = await GoogleSignin.signIn();
-      if (response.type === "cancelled") {
-        return;
-      }
-
-      await signIn({
-        id: response.data.user.id,
-        name: response.data.user.name,
-        email: response.data.user.email,
-        photo: response.data.user.photo,
-      });
+      await signInWithGoogle();
     } catch (error) {
       console.error("Google sign-in error:", error);
       setHasSignInError(true);

@@ -1,36 +1,51 @@
 import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
-import { TabBarProvider } from "@/contexts/TabBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import "@/i18n"; // Initialize i18next once at app startup
+import { AuthProvider } from "@/providers/AuthProvider";
+import { QueryProvider } from "@/providers/QueryProvider";
+import { TabBarProvider } from "@/providers/TabBarProvider";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "expo-router/react-navigation";
-import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <AuthProvider>
+        <AppLayout />
+      </AuthProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function AppLayout() {
   const { isDark } = useTheme();
-  const { isLoading: isAuthLoading, isSignedIn } = useAuth();
+  const { isLoading: isAuthLoading, isSignedIn, user } = useAuth();
   const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
   const isAppReady = !isAuthLoading && (areFontsLoaded || fontError !== null);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <TabBarProvider>
-        <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-          <AnimatedSplashScreen isAppReady={isAppReady}>
+    <AnimatedSplashScreen isAppReady={isAppReady}>
+      <QueryProvider
+        authUid={user?.uid ?? null}
+        key={user?.uid ?? "signed-out"}
+      >
+        <TabBarProvider>
+          <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
             <RootLayoutNav isSignedIn={isSignedIn} />
-          </AnimatedSplashScreen>
-        </ThemeProvider>
-      </TabBarProvider>
-    </GestureHandlerRootView>
+          </ThemeProvider>
+        </TabBarProvider>
+      </QueryProvider>
+    </AnimatedSplashScreen>
   );
 }
 

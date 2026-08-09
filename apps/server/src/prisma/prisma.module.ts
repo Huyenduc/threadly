@@ -1,5 +1,5 @@
 import { Global, Module, type OnApplicationShutdown } from "@nestjs/common";
-import { prisma, PrismaClient } from "@threadly/db";
+import { PrismaClient, prisma } from "@threadly/db";
 
 @Global()
 @Module({

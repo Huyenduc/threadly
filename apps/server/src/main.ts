@@ -10,6 +10,11 @@ async function bootstrap() {
     .setTitle("Threadly API")
     .setDescription("The Threadly API description")
     .setVersion("1.0")
+    .addBearerAuth({
+      type: "http",
+      scheme: "bearer",
+      bearerFormat: "Firebase ID token",
+    })
     .addTag("threadly")
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);

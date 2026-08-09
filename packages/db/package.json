@@ -17,9 +17,11 @@
   },
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "db:generate": "prisma generate",
+    "db:generate": "prisma generate && tsc -p tsconfig.build.json",
+    "db:gen": "pnpm db:generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
+    "db:dev": "pnpm db:migrate",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:test": "tsx scripts/test-database.ts",
