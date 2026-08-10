@@ -1,7 +1,7 @@
-import { ThemedView } from "@/components/ThemedView";
-import { useTheme } from "@/hooks/useTheme";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function NotificationsScreen() {
   const { colors } = useTheme();

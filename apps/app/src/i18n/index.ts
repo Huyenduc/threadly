@@ -1,6 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { type LanguageCode, initializeLanguage } from "./config";
+import { initializeLanguage, type LanguageCode } from "./config";
 import en, { type TranslationSchema } from "./locales/en";
 import vi from "./locales/vi";
 

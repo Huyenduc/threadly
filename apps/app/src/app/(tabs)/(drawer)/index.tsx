@@ -1,9 +1,9 @@
-import { useTabBarAnimation } from "@/hooks/useTabBarAnimation";
 import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { useTabBarAnimation } from "@/hooks/useTabBarAnimation";
 
 export default function HomeScreen() {
   const { handleScroll, scrollRef, showTabBar } = useTabBarAnimation();

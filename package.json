@@ -8,6 +8,7 @@
     "check-lint": "turbo run check-lint",
     "format": "turbo run format",
     "check-types": "turbo run check-types",
+    "postinstall": "turbo run build --filter=./packages/*",
     "prepare": "husky"
   },
   "devDependencies": {

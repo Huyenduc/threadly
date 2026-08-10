@@ -11,8 +11,7 @@
     "lint": "biome lint src --no-errors-on-unmatched",
     "format": "biome format src --write --no-errors-on-unmatched",
     "check-lint": "biome check src --write --no-errors-on-unmatched",
-    "check-types": "tsc --noEmit",
-    "typecheck": "pnpm check-types"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

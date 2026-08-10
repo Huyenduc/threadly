@@ -1,5 +1,5 @@
-import { languageAtom } from "@/state/global";
 import { getLocales } from "expo-localization";
+import { languageAtom } from "@/state/global";
 
 export const SUPPORTED_LANGUAGE_CODES = ["en", "vi"] as const;
 export type LanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];

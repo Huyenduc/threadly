@@ -1,10 +1,10 @@
-import { QUERY_CACHE_KEY, QUERY_CACHE_MAX_AGE } from "@/constants/query";
-import { mmkvStorage } from "@/libs/mmkv";
 import { QueryClient } from "@tanstack/react-query";
 import type {
   PersistedClient,
   Persister,
 } from "@tanstack/react-query-persist-client";
+import { QUERY_CACHE_KEY, QUERY_CACHE_MAX_AGE } from "@/constants/query";
+import { mmkvStorage } from "@/libs/mmkv";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

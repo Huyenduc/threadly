@@ -1,6 +1,3 @@
-import { ThemedView } from "@/components/ThemedView";
-import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Bell, ChevronRight, Languages } from "lucide-react-native";
@@ -13,6 +10,9 @@ import {
   Text,
   View,
 } from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function SettingsScreen() {
   const [isSigningOut, setIsSigningOut] = useState(false);

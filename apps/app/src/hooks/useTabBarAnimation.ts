@@ -1,3 +1,15 @@
+import { useCallback, useContext } from "react";
+import type Animated from "react-native-reanimated";
+import {
+  cancelAnimation,
+  Easing,
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import {
   DIRECTION_CHANGE_THRESHOLD,
   SCROLL_MULTIPLIER,
@@ -6,18 +18,6 @@ import {
   TAB_BAR_HEIGHT,
 } from "@/constants/tabBar";
 import { TabBarContext } from "@/providers/TabBarProvider";
-import { useCallback, useContext } from "react";
-import type Animated from "react-native-reanimated";
-import {
-  Easing,
-  cancelAnimation,
-  scrollTo,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  withDelay,
-  withTiming,
-} from "react-native-reanimated";
 
 const timingConfig = {
   duration: SNAP_DURATION_MS,

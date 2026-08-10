@@ -1,5 +1,3 @@
-import { ThemedView } from "@/components/ThemedView";
-import { useTheme } from "@/hooks/useTheme";
 import { useRouter } from "expo-router";
 import { Search, Settings, SquareKanban } from "lucide-react-native";
 import {
@@ -10,6 +8,8 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemedView } from "@/components/ThemedView";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function MyPageScreen() {
   const { colors } = useTheme();
