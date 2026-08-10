@@ -1,6 +1,6 @@
-import { useTheme } from "@/hooks/useTheme";
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function SettingsLayout() {
   const { colors } = useTheme();

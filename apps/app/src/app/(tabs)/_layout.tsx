@@ -1,10 +1,3 @@
-import { HapticTab } from "@/components/HapticTab";
-import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
-import {
-  useShowTabBar,
-  useTabBarAnimatedStyle,
-} from "@/hooks/useTabBarAnimation";
-import { useTheme } from "@/hooks/useTheme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import Octicons from "@expo/vector-icons/Octicons";
@@ -16,6 +9,13 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HapticTab } from "@/components/HapticTab";
+import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
+import {
+  useShowTabBar,
+  useTabBarAnimatedStyle,
+} from "@/hooks/useTabBarAnimation";
+import { useTheme } from "@/hooks/useTheme";
 
 function AnimatedTabBar(props: BottomTabBarProps) {
   const animatedStyle = useTabBarAnimatedStyle();

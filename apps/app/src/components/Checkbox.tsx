@@ -1,7 +1,7 @@
-import { useTheme } from "@/hooks/useTheme";
 import { Check } from "lucide-react-native";
 import type { FC } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { useTheme } from "@/hooks/useTheme";
 
 type Props = {
   value?: boolean;

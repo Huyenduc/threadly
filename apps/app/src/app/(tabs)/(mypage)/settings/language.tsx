@@ -1,12 +1,12 @@
+import { useAtom } from "jotai";
+import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, StyleSheet, Text } from "react-native";
 import { Checkbox } from "@/components/Checkbox";
 import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { LANGUAGES, type LanguageCode } from "@/i18n/config";
 import { languageAtom } from "@/state/global";
-import { useAtom } from "jotai";
-import { useCallback } from "react";
-import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text } from "react-native";
 
 export default function Language() {
   const [language, setLanguage] = useAtom(languageAtom.atom);

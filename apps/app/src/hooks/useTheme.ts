@@ -3,8 +3,8 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors } from "@/constants/colors";
 import { useColorScheme } from "react-native";
+import { Colors } from "@/constants/colors";
 
 export function useTheme() {
   const isDark = useColorScheme() === "dark";
