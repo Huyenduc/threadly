@@ -1,0 +1,77 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+  BANNED
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+model User {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email       String?
+  firebaseUid String     @unique @map("firebase_uid")
+  username    String
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  status      UserStatus @default(ACTIVE)
+  role        UserRole   @default(USER)
+  deletedAt   DateTime?  @map("deleted_at")
+
+  profile  UserProfile?
+  settings UserSetting?
+
+  @@index([email])
+  @@map("users")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model UserProfile {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @unique @map("user_id") @db.Uuid
+  name      String?
+  bio       String?
+  avatarUrl String?   @map("avatar_url")
+  coverUrl  String?   @map("cover_url")
+  birthday  DateTime?
+  gender    Gender?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserSetting {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  allowMentions     Boolean  @default(true) @map("allow_mentions")
+  allowReplies      Boolean  @default(true) @map("allow_replies")
+  pushNotifications Boolean  @default(true) @map("push_notifications")
+  language          String?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}

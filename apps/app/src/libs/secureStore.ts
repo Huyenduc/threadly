@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
 import { atomWithStorage, createJSONStorage } from "jotai/utils";
+import { Platform } from "react-native";
 
 const stringStorage = {
   getItem: async (key: string) => {

@@ -1,35 +1,51 @@
-import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
-import { TabBarProvider } from "@/contexts/TabBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import "@/i18n"; // Initialize i18next once at app startup
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "expo-router/react-navigation";
-import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { QueryProvider } from "@/providers/QueryProvider";
+import { TabBarProvider } from "@/providers/TabBarProvider";
+
+// Prevent the splash screen from auto-hiding before asset loading is complete.
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Fast Refresh can evaluate this module more than once.
+});
 
 export default function RootLayout() {
-  const { isDark } = useTheme();
-  const { isLoading: isAuthLoading, isSignedIn } = useAuth();
   const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
-  const isAppReady = !isAuthLoading && (areFontsLoaded || fontError !== null);
+
+  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
+  useEffect(() => {
+    if (fontError) {
+      throw fontError;
+    }
+  }, [fontError]);
+
+  const { isDark } = useTheme();
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <TabBarProvider>
-        <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-          <AnimatedSplashScreen isAppReady={isAppReady}>
-            <RootLayoutNav isSignedIn={isSignedIn} />
-          </AnimatedSplashScreen>
-        </ThemeProvider>
-      </TabBarProvider>
+      <QueryProvider>
+        <AuthProvider areFontsReady={areFontsLoaded}>
+          <TabBarProvider>
+            <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+              <RootLayoutNav />
+            </ThemeProvider>
+          </TabBarProvider>
+        </AuthProvider>
+      </QueryProvider>
     </GestureHandlerRootView>
   );
 }
@@ -40,7 +56,9 @@ const styles = StyleSheet.create({
   },
 });
 
-function RootLayoutNav({ isSignedIn }: { isSignedIn: boolean }) {
+function RootLayoutNav() {
+  const { isSignedIn } = useAuth();
+
   return (
     <Stack>
       <Stack.Protected guard={isSignedIn}>

@@ -1,59 +1,100 @@
 # Threadly
 
-Threadly is a pnpm/Turborepo monorepo containing the Expo application and shared configuration packages.
+Threadly is a pnpm/Turborepo monorepo containing the mobile application, backend server, database package, and shared configuration packages.
 
 ## Requirements
 
-- Node.js 20 or newer
-- pnpm 9 (`corepack enable`)
+* Node.js 20 or newer
+* pnpm 9
+* Corepack enabled
+
+```sh
+corepack enable
+```
 
 ## Workspace layout
 
 ```text
 apps/
   app/                    Expo / React Native application
+  server/                 NestJS backend
+
 packages/
+  db/                     Prisma database package
   typescript-config/      Shared TypeScript configurations
 ```
 
-## Getting started
+Each workspace contains its own README with setup and usage instructions.
 
-Install dependencies from the repository root:
+## Install dependencies
+
+Install all dependencies from the repository root:
 
 ```sh
 pnpm install
 ```
 
-Start the Expo development server:
+## Development
+
+Run commands from the workspace you are working on.
+
+### Mobile app
 
 ```sh
+cd apps/app
+```
+
+See:
+
+```text
+apps/app/README.md
+```
+
+for Expo development, platform commands, and EAS builds.
+
+### Backend server
+
+```sh
+cd apps/server
+```
+
+See:
+
+```text
+apps/server/README.md
+```
+
+for local development, environment variables, build, and deployment instructions.
+
+### Database
+
+```sh
+cd packages/db
+```
+
+See:
+
+```text
+packages/db/README.md
+```
+
+for Prisma generate, migrations, database push, deploy, and Studio commands.
+
+## Root commands
+
+The repository root is mainly used for workspace-wide commands:
+
+```sh
+pnpm install
 pnpm dev
-```
-
-You can also run a platform directly:
-
-```sh
-pnpm --filter @threadly/app start:android
-pnpm --filter @threadly/app start:ios
-pnpm --filter @threadly/app web
-```
-
-## Checks
-
-Run all workspace tasks from the repository root:
-
-```sh
 pnpm lint
 pnpm check-types
 pnpm build
+pnpm format
 ```
 
-`pnpm build` exports the Android bundle to `apps/app/dist`. Use `pnpm format` to format source files. Husky runs lint-staged before each commit; staged app files are checked with Biome and TypeScript.
+Turborepo runs the corresponding task in each workspace that defines it.
 
-## Expo builds
+## Git hooks
 
-EAS configuration lives in `apps/app/eas.json`. Run EAS commands from the app workspace, for example:
-
-```sh
-pnpm --filter @threadly/app exec eas build --profile preview
-```
+Husky is configured at the repository root and runs the configured checks before commits.

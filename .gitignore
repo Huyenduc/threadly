@@ -30,11 +30,14 @@ dist
 
 # Debug
 npm-debug.log*
+pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
 
 # Misc
 .DS_Store
+.idea
 *.pem
 
 .pnpm-store

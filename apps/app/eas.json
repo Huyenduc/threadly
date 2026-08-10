@@ -9,17 +9,33 @@
       "distribution": "internal",
       "ios": {
         "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:4000",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "210248619580-jopdae58n4g4kmpg3n8p2hlrn2mb4qom.apps.googleusercontent.com"
       }
     },
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://localhost:4000",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "210248619580-jopdae58n4g4kmpg3n8p2hlrn2mb4qom.apps.googleusercontent.com"
+      }
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": ""
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": ""
+      }
     }
   },
   "submit": {

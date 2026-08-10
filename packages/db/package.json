@@ -1,0 +1,45 @@
+{
+  "name": "@threadly/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "db:generate": "prisma generate && tsc -p tsconfig.build.json",
+    "db:gen": "pnpm db:generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:dev": "pnpm db:migrate",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:test": "tsx scripts/test-database.ts",
+    "db:format": "prisma format",
+    "lint": "biome lint src scripts prisma.config.ts --no-errors-on-unmatched",
+    "format": "biome format src scripts prisma.config.ts prisma --write --no-errors-on-unmatched",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "dotenv": "^17.0.0",
+    "pg": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prisma": "^7.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.2"
+  }
+}

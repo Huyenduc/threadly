@@ -1,4 +1,4 @@
-import { createContext, type ReactNode } from "react";
+import { type ReactNode, createContext } from "react";
 import { type SharedValue, useSharedValue } from "react-native-reanimated";
 
 export const TabBarContext = createContext<SharedValue<number> | null>(null);

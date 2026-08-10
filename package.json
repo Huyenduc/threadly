@@ -5,15 +5,15 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "check-lint": "turbo run check-lint",
     "format": "turbo run format",
     "check-types": "turbo run check-types",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.4",
+    "@biomejs/biome": "^2.5.7",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "prettier": "^3.7.4",
     "turbo": "^2.10.8",
     "typescript": "5.9.2"
   },
