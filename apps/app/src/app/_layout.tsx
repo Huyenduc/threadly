@@ -1,10 +1,6 @@
-import { AnimatedSplashScreen } from "@/components/AnimatedSplashScreen";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import "@/i18n"; // Initialize i18next once at app startup
-import { AuthProvider } from "@/providers/AuthProvider";
-import { QueryProvider } from "@/providers/QueryProvider";
-import { TabBarProvider } from "@/providers/TabBarProvider";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import {
@@ -12,40 +8,45 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "expo-router/react-navigation";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { QueryProvider } from "@/providers/QueryProvider";
+import { TabBarProvider } from "@/providers/TabBarProvider";
+
+// Prevent the splash screen from auto-hiding before asset loading is complete.
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Fast Refresh can evaluate this module more than once.
+});
 
 export default function RootLayout() {
-  return (
-    <GestureHandlerRootView style={styles.root}>
-      <AuthProvider>
-        <AppLayout />
-      </AuthProvider>
-    </GestureHandlerRootView>
-  );
-}
-
-function AppLayout() {
-  const { isDark } = useTheme();
-  const { isLoading: isAuthLoading, isSignedIn, user } = useAuth();
   const [areFontsLoaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
-  const isAppReady = !isAuthLoading && (areFontsLoaded || fontError !== null);
+
+  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
+  useEffect(() => {
+    if (fontError) {
+      throw fontError;
+    }
+  }, [fontError]);
+
+  const { isDark } = useTheme();
 
   return (
-    <AnimatedSplashScreen isAppReady={isAppReady}>
-      <QueryProvider
-        authUid={user?.uid ?? null}
-        key={user?.uid ?? "signed-out"}
-      >
-        <TabBarProvider>
-          <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-            <RootLayoutNav isSignedIn={isSignedIn} />
-          </ThemeProvider>
-        </TabBarProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryProvider>
+        <AuthProvider areFontsReady={areFontsLoaded}>
+          <TabBarProvider>
+            <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+              <RootLayoutNav />
+            </ThemeProvider>
+          </TabBarProvider>
+        </AuthProvider>
       </QueryProvider>
-    </AnimatedSplashScreen>
+    </GestureHandlerRootView>
   );
 }
 
@@ -55,7 +56,9 @@ const styles = StyleSheet.create({
   },
 });
 
-function RootLayoutNav({ isSignedIn }: { isSignedIn: boolean }) {
+function RootLayoutNav() {
+  const { isSignedIn } = useAuth();
+
   return (
     <Stack>
       <Stack.Protected guard={isSignedIn}>

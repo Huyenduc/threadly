@@ -14,7 +14,7 @@ export class AuthController {
     return this.authService.bootstrap(firebaseUser);
   }
 
-  @Get("me")
+  @Get("user")
   getCurrentUser(@CurrentFirebaseUser() firebaseUser: DecodedIdToken) {
     return this.authService.getCurrentUser(firebaseUser.uid);
   }

@@ -9,6 +9,7 @@ const vi = {
   },
 
   auth: {
+    sessionError: "Không thể kết nối tài khoản với máy chủ. Vui lòng thử lại.",
     login: "Đăng nhập",
     logout: "Đăng xuất",
     loggingOut: "Đang đăng xuất...",

@@ -1,5 +1,3 @@
-import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,23 +9,29 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function SignInScreen() {
   const { colors, isDark } = useTheme();
-  const { signInWithGoogle } = useAuth();
+  const {
+    error: sessionError,
+    isLoading: isAuthLoading,
+    signInWithGoogle,
+  } = useAuth();
   const { t } = useTranslation();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [hasSignInError, setHasSignInError] = useState(false);
+  const isBusy = isSigningIn || isAuthLoading;
 
   const handleGoogleSignIn = async () => {
-    if (isSigningIn) {
+    if (isBusy) {
       return;
     }
 
     try {
       setHasSignInError(false);
       setIsSigningIn(true);
-
       await signInWithGoogle();
     } catch (error) {
       console.error("Google sign-in error:", error);
@@ -68,18 +72,18 @@ export default function SignInScreen() {
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
-          disabled={isSigningIn}
+          disabled={isBusy}
           onPress={handleGoogleSignIn}
           style={({ pressed }) => [
             styles.googleButton,
             {
               backgroundColor: isDark ? "#ffffff" : "#11181c",
-              opacity: pressed || isSigningIn ? 0.82 : 1,
+              opacity: pressed || isBusy ? 0.82 : 1,
             },
           ]}
         >
           <View style={styles.googleIconWrap}>
-            {isSigningIn ? (
+            {isBusy ? (
               <ActivityIndicator color="#4285f4" size="small" />
             ) : (
               <Image
@@ -95,13 +99,17 @@ export default function SignInScreen() {
               { color: isDark ? "#11181c" : "#ffffff" },
             ]}
           >
-            {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
+            {isBusy ? t("auth.signingIn") : t("auth.continueWithGoogle")}
           </Text>
         </Pressable>
 
         {hasSignInError ? (
           <Text style={[styles.errorText, { color: "#ef4444" }]}>
             {t("auth.signInError")}
+          </Text>
+        ) : sessionError ? (
+          <Text style={[styles.errorText, { color: "#ef4444" }]}>
+            {t("auth.sessionError")}
           </Text>
         ) : null}
 

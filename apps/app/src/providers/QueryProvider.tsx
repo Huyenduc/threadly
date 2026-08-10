@@ -1,10 +1,10 @@
-import { QUERY_CACHE_BUSTER, QUERY_CACHE_MAX_AGE } from "@/constants/query";
-import { queryClient, queryPersister } from "@/libs/query";
 import NetInfo from "@react-native-community/netinfo";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import type { PropsWithChildren } from "react";
 import { AppState } from "react-native";
+import { QUERY_CACHE_BUSTER, QUERY_CACHE_MAX_AGE } from "@/constants/query";
+import { queryClient, queryPersister } from "@/libs/query";
 
 onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => {
@@ -22,18 +22,14 @@ focusManager.setEventListener((setFocused) => {
   return () => subscription.remove();
 });
 
-type QueryProviderProps = PropsWithChildren<{
-  authUid: string | null;
-}>;
-
-export function QueryProvider({ children, authUid }: QueryProviderProps) {
+export function QueryProvider({ children }: PropsWithChildren) {
   return (
     <PersistQueryClientProvider
       client={queryClient}
       persistOptions={{
         persister: queryPersister,
         maxAge: QUERY_CACHE_MAX_AGE,
-        buster: `${QUERY_CACHE_BUSTER}:${authUid ?? "signed-out"}`,
+        buster: QUERY_CACHE_BUSTER,
       }}
       // Resume paused mutations when the app comes back online.
       onSuccess={() => queryClient.resumePausedMutations()}
