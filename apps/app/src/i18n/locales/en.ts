@@ -7,6 +7,8 @@ const en = {
   },
 
   auth: {
+    sessionError:
+      "Could not connect your account to the server. Please try again.",
     login: "Login",
     logout: "Logout",
     loggingOut: "Logging out...",

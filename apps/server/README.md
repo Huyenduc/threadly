@@ -10,6 +10,11 @@ Run from the repository root:
 pnpm install
 ```
 
+Copy `.env.example` to `.env` and configure `DATABASE_URL` plus Firebase
+Admin credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
+`FIREBASE_PRIVATE_KEY` together, or use Application Default Credentials via
+`GOOGLE_APPLICATION_CREDENTIALS`.
+
 ## Development
 
 ```bash
@@ -18,6 +23,15 @@ pnpm dev
 ```
 
 The server runs at `http://localhost:4000` by default. Set `PORT` to use a different port.
+
+Protected endpoints require a Firebase ID token:
+
+```text
+Authorization: Bearer <firebase-id-token>
+```
+
+Call `POST /auth/bootstrap` after Firebase sign-in to provision the internal
+user, profile, and settings. Use `GET /auth/me` to retrieve the current user.
 
 ## Production
 

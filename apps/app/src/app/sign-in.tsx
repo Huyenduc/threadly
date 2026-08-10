@@ -1,8 +1,5 @@
-import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -12,49 +9,30 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const GOOGLE_WEB_CLIENT_ID =
-  "210248619580-jopdae58n4g4kmpg3n8p2hlrn2mb4qom.apps.googleusercontent.com";
+import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function SignInScreen() {
   const { colors, isDark } = useTheme();
-  const { signIn } = useAuth();
+  const {
+    error: sessionError,
+    isLoading: isAuthLoading,
+    signInWithGoogle,
+  } = useAuth();
   const { t } = useTranslation();
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [hasSignInError, setHasSignInError] = useState(false);
-
-  useEffect(() => {
-    GoogleSignin.configure({
-      webClientId: GOOGLE_WEB_CLIENT_ID,
-      scopes: ["profile", "email"],
-      profileImageSize: 160,
-    });
-  }, []);
+  const isBusy = isSigningIn || isAuthLoading;
 
   const handleGoogleSignIn = async () => {
-    if (isSigningIn) {
+    if (isBusy) {
       return;
     }
 
     try {
       setHasSignInError(false);
       setIsSigningIn(true);
-
-      await GoogleSignin.hasPlayServices({
-        showPlayServicesUpdateDialog: true,
-      });
-
-      const response = await GoogleSignin.signIn();
-      if (response.type === "cancelled") {
-        return;
-      }
-
-      await signIn({
-        id: response.data.user.id,
-        name: response.data.user.name,
-        email: response.data.user.email,
-        photo: response.data.user.photo,
-      });
+      await signInWithGoogle();
     } catch (error) {
       console.error("Google sign-in error:", error);
       setHasSignInError(true);
@@ -94,18 +72,18 @@ export default function SignInScreen() {
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
-          disabled={isSigningIn}
+          disabled={isBusy}
           onPress={handleGoogleSignIn}
           style={({ pressed }) => [
             styles.googleButton,
             {
               backgroundColor: isDark ? "#ffffff" : "#11181c",
-              opacity: pressed || isSigningIn ? 0.82 : 1,
+              opacity: pressed || isBusy ? 0.82 : 1,
             },
           ]}
         >
           <View style={styles.googleIconWrap}>
-            {isSigningIn ? (
+            {isBusy ? (
               <ActivityIndicator color="#4285f4" size="small" />
             ) : (
               <Image
@@ -121,13 +99,17 @@ export default function SignInScreen() {
               { color: isDark ? "#11181c" : "#ffffff" },
             ]}
           >
-            {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
+            {isBusy ? t("auth.signingIn") : t("auth.continueWithGoogle")}
           </Text>
         </Pressable>
 
         {hasSignInError ? (
           <Text style={[styles.errorText, { color: "#ef4444" }]}>
             {t("auth.signInError")}
+          </Text>
+        ) : sessionError ? (
+          <Text style={[styles.errorText, { color: "#ef4444" }]}>
+            {t("auth.sessionError")}
           </Text>
         ) : null}
 

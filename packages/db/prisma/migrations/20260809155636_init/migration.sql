@@ -1,8 +1,8 @@
 -- CreateEnum
-CREATE TYPE "Status" AS ENUM ('ACTIVE', 'DEACTIVATED', 'BANNED');
+CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'DEACTIVATED', 'BANNED');
 
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('ADMIN', 'USER');
+CREATE TYPE "UserRole" AS ENUM ('ADMIN', 'USER');
 
 -- CreateEnum
 CREATE TYPE "Gender" AS ENUM ('MALE', 'FEMALE', 'OTHER');
@@ -10,13 +10,13 @@ CREATE TYPE "Gender" AS ENUM ('MALE', 'FEMALE', 'OTHER');
 -- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "email" TEXT NOT NULL,
-    "auth_uid" TEXT NOT NULL,
+    "email" TEXT,
+    "firebase_uid" TEXT NOT NULL,
     "username" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
-    "status" "Status" NOT NULL DEFAULT 'ACTIVE',
-    "role" "Role" NOT NULL DEFAULT 'USER',
+    "status" "UserStatus" NOT NULL DEFAULT 'ACTIVE',
+    "role" "UserRole" NOT NULL DEFAULT 'USER',
     "deleted_at" TIMESTAMP(3),
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
@@ -53,10 +53,10 @@ CREATE TABLE "user_settings" (
 );
 
 -- CreateIndex
-CREATE INDEX "users_email_idx" ON "users"("email");
+CREATE UNIQUE INDEX "users_firebase_uid_key" ON "users"("firebase_uid");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "users_email_auth_uid_key" ON "users"("email", "auth_uid");
+CREATE INDEX "users_email_idx" ON "users"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "user_profiles_user_id_key" ON "user_profiles"("user_id");
