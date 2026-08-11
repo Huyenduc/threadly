@@ -1,0 +1,14 @@
+apps/*
+!apps/server/
+!apps/server/**
+
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.turbo
+.pnpm-store
+.env
+**/.env
+*.log

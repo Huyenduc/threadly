@@ -41,6 +41,16 @@ pnpm build
 pnpm start:prod
 ```
 
+### Docker
+
+Build from the repository root so Docker can access the workspace lockfile and
+shared packages:
+
+```bash
+docker build -t threadly-server -f apps/server/Dockerfile .
+docker run --rm -p 4000:4000 --env-file apps/server/.env threadly-server
+```
+
 ## Checks
 
 ```bash
