@@ -42,7 +42,8 @@ export class FirebaseAuthGuard implements CanActivate {
         true,
       );
       return true;
-    } catch {
+    } catch (error) {
+      console.error("Error verifying Firebase ID token:", error);
       throw new UnauthorizedException("The Firebase ID token is invalid");
     }
   }
