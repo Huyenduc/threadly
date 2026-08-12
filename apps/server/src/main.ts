@@ -15,7 +15,8 @@ async function bootstrap() {
       scheme: "bearer",
       bearerFormat: "Firebase ID token",
     })
-    .addTag("threadly")
+    .addTag("Threadly")
+    .addSecurityRequirements("bearer")
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api", app, documentFactory);

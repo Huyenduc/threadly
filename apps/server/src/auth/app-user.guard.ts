@@ -51,8 +51,12 @@ export class AppUserGuard implements CanActivate {
       },
     });
 
-    if (!appUser || appUser.deletedAt || appUser.status !== UserStatus.ACTIVE) {
-      throw new ForbiddenException("The user account is not active");
+    if (!appUser) {
+      throw new ForbiddenException("The user not found");
+    }
+
+    if (appUser.deletedAt || appUser.status !== UserStatus.ACTIVE) {
+      throw new ForbiddenException("The user is not active");
     }
 
     request.appUser = { id: appUser.id, role: appUser.role };

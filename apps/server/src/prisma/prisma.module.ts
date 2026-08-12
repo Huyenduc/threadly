@@ -1,18 +1,16 @@
-import { Global, Module, type OnApplicationShutdown } from "@nestjs/common";
-import { PrismaClient, prisma } from "@threadly/db";
+import { Global, Module } from "@nestjs/common";
+import { PrismaClient } from "@threadly/db";
+import { PrismaService } from "./prisma.service";
 
 @Global()
 @Module({
   providers: [
+    PrismaService,
     {
       provide: PrismaClient,
-      useValue: prisma,
+      useExisting: PrismaService,
     },
   ],
   exports: [PrismaClient],
 })
-export class PrismaModule implements OnApplicationShutdown {
-  async onApplicationShutdown() {
-    await prisma.$disconnect();
-  }
-}
+export class PrismaModule {}
