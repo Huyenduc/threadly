@@ -10,10 +10,7 @@ Run from the repository root:
 pnpm install
 ```
 
-Copy `.env.example` to `.env` and configure `DATABASE_URL` plus Firebase
-Admin credentials. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
-`FIREBASE_PRIVATE_KEY` together, or use Application Default Credentials via
-`GOOGLE_APPLICATION_CREDENTIALS`.
+Copy `.env.example` to `.env`
 
 ## Development
 
@@ -22,16 +19,11 @@ cd apps/server
 pnpm dev
 ```
 
-The server runs at `http://localhost:4000` by default. Set `PORT` to use a different port.
-
-Protected endpoints require a Firebase ID token:
+Run: `http://localhost:4000`
 
 ```text
 Authorization: Bearer <firebase-id-token>
 ```
-
-Call `POST /auth/bootstrap` after Firebase sign-in to provision the internal
-user, profile, and settings. Use `GET /auth/me` to retrieve the current user.
 
 ## Production
 
@@ -44,7 +36,7 @@ pnpm start:prod
 ### Docker
 
 Build from the repository root so Docker can access the workspace lockfile and
-shared packages:
+shared packages:s
 
 ```bash
 docker build -t threadly-server -f apps/server/Dockerfile .
@@ -59,3 +51,55 @@ pnpm lint
 pnpm format
 pnpm check-types
 ```
+
+## NestJS CLI Generate Commands
+
+```bash
+# Resource — Module + Controller + Service + DTO + Entity
+pnpm exec nest g resource <name> --no-spec
+
+# Module
+pnpm exec nest g module <name>
+
+# Controller
+pnpm exec nest g controller <name> --no-spec
+
+# Service
+pnpm exec nest g service <name> --no-spec
+
+# Guard
+pnpm exec nest g guard <name> --no-spec
+
+# Middleware
+pnpm exec nest g middleware <name> --no-spec
+
+# Interceptor
+pnpm exec nest g interceptor <name> --no-spec
+
+# Pipe
+pnpm exec nest g pipe <name> --no-spec
+
+# Decorator
+pnpm exec nest g decorator <name> --no-spec
+
+# Exception Filter
+pnpm exec nest g filter <name> --no-spec
+
+# Gateway — WebSocket
+pnpm exec nest g gateway <name> --no-spec
+
+# Provider
+pnpm exec nest g provider <name> --no-spec
+
+# Class
+pnpm exec nest g class <name> --no-spec
+
+# Interface
+pnpm exec nest g interface <name>
+
+# Show all available generators
+pnpm exec nest g --help
+```
+
+> `--no-spec` prevents NestJS CLI from generating `.spec.ts` test files.
+
