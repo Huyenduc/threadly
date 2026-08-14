@@ -8,5 +8,8 @@
         "useExhaustiveDependencies": "error"
       }
     }
+  },
+  "files": {
+    "includes": ["**", "!src/assets/**/*.svg"]
   }
 }

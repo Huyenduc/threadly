@@ -40,7 +40,7 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static",
+            "useFrameworks": "dynamic",
             "useModularHeaders": true
           }
         }
@@ -67,7 +67,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "ccaadd7a-cc53-4c6f-93c6-c3967402340d"
+        "projectId": "28723646-1046-4bd6-98af-2ab344848d2a"
       }
     },
     "owner": "huyenduc0601"
