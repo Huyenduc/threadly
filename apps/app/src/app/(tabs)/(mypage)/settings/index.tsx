@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { ThemedView } from "@/components/ThemedView";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -36,7 +36,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ThemedView style={styles.screen}>
+    <ThemeBackground style={styles.screen}>
       <View style={[styles.section, { borderColor: colors.border }]}>
         <SettingRow
           color={colors.text}
@@ -72,7 +72,7 @@ export default function SettingsScreen() {
           ) : null}
         </Pressable>
       </View>
-    </ThemedView>
+    </ThemeBackground>
   );
 }
 

@@ -1,6 +1,13 @@
-FROM node:20 AS base
+ARG NODE_VERSION=22
+ARG ALPINE_VERSION=3.24
 
-RUN corepack enable
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS base
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+
+RUN corepack enable \
+    && corepack prepare pnpm@9.15.9 --activate
 
 WORKDIR /app
 
@@ -9,41 +16,56 @@ FROM base AS builder
 
 COPY . .
 
-RUN pnpm dlx turbo prune @threadly/server --docker
+RUN pnpm dlx turbo@2.10.8 prune @threadly/server --docker
 
 
 FROM base AS installer
 
 COPY --from=builder /app/out/json/ .
 COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=builder /app/.npmrc ./.npmrc
 
-RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN pnpm --config.node-linker=isolated install \
+    --frozen-lockfile \
+    --ignore-scripts
 
 COPY --from=builder /app/out/full/ .
 
 RUN pnpm turbo run build --filter=@threadly/server...
 
+RUN pnpm --config.node-linker=isolated \
+    --filter @threadly/server deploy \
+    --prod \
+    --no-optional \
+    --ignore-scripts \
+    /app/deploy \
+    && cp -R /app/apps/server/dist /app/deploy/dist \
+    && find /app/deploy -type f -name '*.map' -delete \
+    && find /app/deploy/node_modules/.pnpm -type f \
+       -path '*/node_modules/@prisma/client/runtime/query_compiler_*' \
+       ! -name 'query_compiler_fast_bg.postgresql.mjs' \
+       ! -name 'query_compiler_fast_bg.postgresql.wasm-base64.mjs' \
+       -delete \
+    && rm -rf /app/deploy/src /app/deploy/scripts
 
-# Install only runtime dependencies from the Turbo-pruned workspace. This keeps
-# pnpm's workspace links (including @threadly/db) without build dependencies.
-FROM base AS production
 
-COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
-
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts
-
-# Copy compiled code only; source code and build tooling stay out of the image.
-COPY --from=installer /app/apps/server/dist ./apps/server/dist
-COPY --from=installer /app/packages/db/dist ./packages/db/dist
-
-
-FROM node:20-slim AS runner
+FROM alpine:${ALPINE_VERSION} AS runner
 
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV PORT=4000
 
-COPY --from=production /app .
+RUN apk add --no-cache ca-certificates libstdc++ \
+    && addgroup -S -g 1001 nodejs \
+    && adduser -S -u 1001 -G nodejs nodeapp
 
-CMD ["node", "apps/server/dist/main.js"]
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
+
+COPY --from=installer --chown=nodeapp:nodejs /app/deploy ./
+
+USER nodeapp
+
+EXPOSE 4000
+
+CMD ["node", "dist/main.js"]

@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedView } from "@/components/ThemedView";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useTheme } from "@/hooks/useTheme";
 
 export default function MyPageScreen() {
@@ -17,7 +17,7 @@ export default function MyPageScreen() {
   const router = useRouter();
 
   return (
-    <ThemedView style={[styles.screen, { paddingTop: insets.top + 24 }]}>
+    <ThemeBackground style={[styles.screen, { paddingTop: insets.top + 24 }]}>
       <View
         style={{
           flexDirection: "row",
@@ -42,7 +42,7 @@ export default function MyPageScreen() {
           />
         </View>
       </View>
-    </ThemedView>
+    </ThemeBackground>
   );
 }
 
