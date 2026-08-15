@@ -1,8 +1,7 @@
 import { type PropsWithChildren, useState } from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
-
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
 
 export function Collapsible({
   children,
@@ -11,7 +10,7 @@ export function Collapsible({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <ThemedView>
+    <ThemeBackground>
       <TouchableOpacity
         style={styles.heading}
         onPress={() => setIsOpen((value) => !value)}
@@ -19,8 +18,10 @@ export function Collapsible({
       >
         <ThemedText type="defaultSemiBold">{title}</ThemedText>
       </TouchableOpacity>
-      {isOpen && <ThemedView style={styles.content}>{children}</ThemedView>}
-    </ThemedView>
+      {isOpen && (
+        <ThemeBackground style={styles.content}>{children}</ThemeBackground>
+      )}
+    </ThemeBackground>
   );
 }
 

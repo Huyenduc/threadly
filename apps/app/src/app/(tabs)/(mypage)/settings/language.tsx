@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { Checkbox } from "@/components/Checkbox";
-import { ThemedView } from "@/components/ThemedView";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useTheme } from "@/hooks/useTheme";
 import { LANGUAGES, type LanguageCode } from "@/i18n/config";
 import { languageAtom } from "@/state/global";
@@ -22,7 +22,7 @@ export default function Language() {
   );
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemeBackground style={styles.container}>
       {LANGUAGES.map((lang) => {
         const isSelected = language === lang.code;
         return (
@@ -45,7 +45,7 @@ export default function Language() {
           </Pressable>
         );
       })}
-    </ThemedView>
+    </ThemeBackground>
   );
 }
 

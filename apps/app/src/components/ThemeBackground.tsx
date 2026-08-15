@@ -2,17 +2,12 @@ import { View, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/useTheme";
 
-export type ThemedViewProps = ViewProps & {
-  lightColor?: string;
-  darkColor?: string;
-};
+export type ThemeBackgroundProps = ViewProps & {};
 
-export function ThemedView({
+export function ThemeBackground({
   style,
-  lightColor,
-  darkColor,
   ...otherProps
-}: ThemedViewProps) {
+}: ThemeBackgroundProps) {
   const { colors } = useTheme();
 
   return (
