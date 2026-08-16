@@ -113,7 +113,7 @@ export default function SignInScreen() {
           </Text>
         ) : null}
 
-        <Text style={[styles.terms, { color: colors.tabIconDefault }]}>
+        <Text style={[styles.terms, { color: colors.textGray }]}>
           {t("auth.terms")}
         </Text>
       </View>

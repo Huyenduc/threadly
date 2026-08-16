@@ -6,9 +6,9 @@ import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/hooks/useTheme";
 
 export enum AvatarSize {
-  Small = 32,
-  Medium = 40,
-  Large = 56,
+  Small = 25,
+  Medium = 35,
+  Large = 50,
   ExtraLarge = 80,
 }
 
@@ -57,7 +57,7 @@ export const Avatar = ({
         >
           {shouldShowFallback ? (
             <UserRound
-              color={colors.tabIconDefault}
+              color={colors.textGray}
               size={size * 0.48}
               strokeWidth={1.8}
             />

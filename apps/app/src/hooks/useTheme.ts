@@ -8,7 +8,7 @@ import { Colors } from "@/constants/colors";
 
 export function useTheme() {
   const isDark = useColorScheme() === "dark";
-  const theme = isDark ? "dark" : "light";
+  const theme: keyof typeof Colors = isDark ? "dark" : "light";
 
   return {
     theme,

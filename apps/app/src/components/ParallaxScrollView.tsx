@@ -22,7 +22,7 @@ export default function ParallaxScrollView({
   headerImage,
   headerBackgroundColor,
 }: Props) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollViewOffset(scrollRef);
   const headerAnimatedStyle = useAnimatedStyle(() => {
@@ -53,7 +53,7 @@ export default function ParallaxScrollView({
           style={[
             styles.header,
             {
-              backgroundColor: headerBackgroundColor[isDark ? "dark" : "light"],
+              backgroundColor: headerBackgroundColor[theme],
             },
             headerAnimatedStyle,
           ]}
