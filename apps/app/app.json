@@ -33,6 +33,15 @@
       "expo-router",
       "expo-font",
       "expo-web-browser",
+      [
+        "@react-native-firebase/app",
+        {
+          "ios": {
+            "disableSPM": true
+          }
+        }
+      ],
+      "@react-native-firebase/auth",
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
       "expo-localization",
@@ -40,8 +49,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "dynamic",
-            "useModularHeaders": true
+            "useFrameworks": "static",
+            "forceStaticLinking": ["RNFBApp", "RNFBAuth"]
           }
         }
       ],
