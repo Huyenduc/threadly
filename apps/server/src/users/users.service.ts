@@ -4,27 +4,26 @@ import {
   Injectable,
 } from "@nestjs/common";
 import { PrismaClient } from "@threadly/db";
-
-const USERNAME_PATTERN = /^(?!.*\.\.)[a-z0-9_][a-z0-9._]{3,28}[a-z0-9_]$/;
+import type { ZodType } from "zod";
+import {
+  completeOnboardingSchema,
+  usernameSchema,
+} from "./schemas/user.schema";
 
 const userRelations = {
   profile: true,
   settings: true,
 } as const;
 
-function normalizeUsername(value: unknown) {
-  if (typeof value !== "string") {
-    throw new BadRequestException("Username is required");
-  }
-
-  const username = value.trim().toLowerCase();
-  if (!USERNAME_PATTERN.test(username)) {
+function parseSchema<T>(schema: ZodType<T>, value: unknown) {
+  const result = schema.safeParse(value);
+  if (!result.success) {
     throw new BadRequestException(
-      "Username must be 5-30 characters, contain only letters, numbers, periods, or underscores, and cannot start or end with a period or contain consecutive periods",
+      result.error.issues[0]?.message ?? "Invalid request",
     );
   }
 
-  return username;
+  return result.data;
 }
 
 function isUniqueConstraintError(error: unknown) {
@@ -56,7 +55,7 @@ export class UsersService {
   }
 
   async checkUsernameAvailability(value: unknown) {
-    const username = normalizeUsername(value);
+    const username = parseSchema(usernameSchema, value);
     const existingUser = await this.prisma.user.findUnique({
       where: { username },
       select: { id: true },
@@ -66,12 +65,38 @@ export class UsersService {
   }
 
   async updateUsername(firebaseUid: string, value: unknown) {
-    const username = normalizeUsername(value);
+    const username = parseSchema(usernameSchema, value);
 
     try {
       return await this.prisma.user.update({
         where: { firebaseUid },
         data: { username },
+        include: userRelations,
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictException("Username is already taken");
+      }
+
+      throw error;
+    }
+  }
+
+  async completeOnboarding(firebaseUid: string, value: unknown) {
+    const { username, birthday } = parseSchema(completeOnboardingSchema, value);
+
+    try {
+      return await this.prisma.user.update({
+        where: { firebaseUid },
+        data: {
+          username,
+          profile: {
+            upsert: {
+              create: { birthday },
+              update: { birthday },
+            },
+          },
+        },
         include: userRelations,
       });
     } catch (error) {

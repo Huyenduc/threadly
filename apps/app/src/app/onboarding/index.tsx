@@ -15,7 +15,7 @@ import { ThemeBackground } from "@/components/ThemeBackground";
 import { useUsernameAvailabilityQuery } from "@/hooks/queries/useUsernameAvailabilityQuery";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useTheme } from "@/hooks/useTheme";
+import { type ThemeColors, useTheme } from "@/hooks/useTheme";
 import { getEmailUsername } from "@/utils/getEmailUsername";
 
 const MAX_USERNAME_LENGTH = 20;
@@ -26,6 +26,7 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { signOut, user } = useAuth();
+
   const styles = useMemo(
     () => createStyles(colors, insets.top),
     [colors, insets.top],
@@ -112,10 +113,7 @@ export default function OnboardingScreen() {
               isChecking={isChecking}
               value={value}
               label={t("onboarding.usernameLabel")}
-              onBlur={() => {
-                onBlur();
-                Keyboard.dismiss();
-              }}
+              onBlur={onBlur}
               onChangeText={onChange}
               placeholder={t("onboarding.usernameLabel")}
               maxLength={MAX_USERNAME_LENGTH}
@@ -134,8 +132,6 @@ export default function OnboardingScreen() {
     </ThemeBackground>
   );
 }
-
-type ThemeColors = ReturnType<typeof useTheme>["colors"];
 
 function createStyles(colors: ThemeColors, topInset: number) {
   return StyleSheet.create({

@@ -4,6 +4,7 @@ const en = {
     loadingApplication: "Loading application",
     ok: "OK",
     cancel: "Cancel",
+    save: "Save",
   },
 
   auth: {
@@ -34,6 +35,15 @@ const en = {
     usernameTaken: "This username is already taken.",
     saveError: "Could not save your username. Please try again.",
     continue: "Continue",
+  },
+
+  birthday: {
+    title: "When is your birthday?",
+    description:
+      "Please use your own birthday, even if this account is for a business, a pet, or something else. This information won't be visible to anyone unless you choose to share it.",
+    dateLabel: "Birthday",
+    dateLabelWithAge: "Birthday ({{age}} years old)",
+    saveError: "Could not save your onboarding information. Please try again.",
   },
 
   home: {

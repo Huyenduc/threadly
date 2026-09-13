@@ -6,6 +6,7 @@ const vi = {
     loadingApplication: "Đang tải ứng dụng",
     ok: "Đồng ý",
     cancel: "Hủy",
+    save: "Lưu",
   },
 
   auth: {
@@ -37,6 +38,15 @@ const vi = {
     usernameTaken: "Tên người dùng này đã được sử dụng.",
     saveError: "Không thể lưu tên người dùng. Vui lòng thử lại.",
     continue: "Tiếp",
+  },
+
+  birthday: {
+    title: "Ngày sinh của bạn là khi nào?",
+    description:
+      "Hãy sử dụng ngày sinh của chính bạn, ngay cả khi tài khoản này dành cho doanh nghiệp, thú cưng hay gì đó khác. Thông tin này sẽ không hiển thị với bất kỳ ai trừ khi bạn chọn chia sẻ.",
+    dateLabel: "Ngày sinh",
+    dateLabelWithAge: "Ngày sinh ({{age}} tuổi)",
+    saveError: "Không thể lưu thông tin. Vui lòng thử lại.",
   },
 
   home: {

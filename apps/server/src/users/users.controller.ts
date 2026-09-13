@@ -24,4 +24,12 @@ export class UsersController {
   ) {
     return this.usersService.updateUsername(firebaseUser.uid, body.username);
   }
+
+  @Patch("me/onboarding")
+  completeMyOnboarding(
+    @CurrentFirebaseUser() firebaseUser: DecodedIdToken,
+    @Body() body: unknown,
+  ) {
+    return this.usersService.completeOnboarding(firebaseUser.uid, body);
+  }
 }

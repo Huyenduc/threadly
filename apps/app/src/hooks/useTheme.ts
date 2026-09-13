@@ -16,3 +16,5 @@ export function useTheme() {
     isDark,
   };
 }
+
+export type ThemeColors = ReturnType<typeof useTheme>["colors"];

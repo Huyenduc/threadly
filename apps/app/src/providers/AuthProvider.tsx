@@ -56,7 +56,12 @@ export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
     if (!user) {
       return false;
     }
-    return user.username !== null && user.username.trim() !== "";
+    return (
+      user.username !== null &&
+      user.username.trim() !== "" &&
+      user.profile?.birthday !== null &&
+      user.profile?.birthday !== undefined
+    );
   }, [user]);
 
   useEffect(() => {
