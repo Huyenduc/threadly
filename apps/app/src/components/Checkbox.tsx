@@ -17,7 +17,7 @@ export const Checkbox: FC<Props> = ({
   disabled = false,
 }) => {
   const { colors, isDark } = useTheme();
-  const checkboxColor = disabled ? colors.checkboxDisabled : colors.text;
+  const checkboxColor = disabled ? colors.disabled : colors.text;
 
   return (
     <Pressable

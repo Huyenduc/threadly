@@ -4,11 +4,11 @@ export type UserStatus = "ACTIVE" | "DEACTIVATED" | "BANNED";
 export type UserRole = "ADMIN" | "USER";
 export type Gender = "MALE" | "FEMALE" | "OTHER";
 
-export type AppUser = {
+export type User = {
   id: string;
   email: string | null;
   firebaseUid: string;
-  username: string;
+  username: string | null;
   status: UserStatus;
   role: UserRole;
   createdAt: string;
@@ -39,11 +39,11 @@ export type AppUser = {
 };
 
 export async function bootstrapCurrentUser() {
-  const response = await apiClient.post<AppUser>("/auth/bootstrap");
+  const response = await apiClient.post<User>("/auth/bootstrap");
   return response.data;
 }
 
 export async function getCurrentUser() {
-  const response = await apiClient.get<AppUser>("/auth/user");
+  const response = await apiClient.get<User>("/auth/user");
   return response.data;
 }

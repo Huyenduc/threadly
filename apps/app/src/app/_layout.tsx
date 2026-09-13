@@ -57,11 +57,11 @@ const styles = StyleSheet.create({
 });
 
 function RootLayoutNav() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, hasCompletedOnboarding } = useAuth();
 
   return (
     <Stack>
-      <Stack.Protected guard={isSignedIn}>
+      <Stack.Protected guard={isSignedIn && hasCompletedOnboarding}>
         <Stack.Screen
           name="(tabs)"
           options={{ headerShown: false, animation: "fade" }}
@@ -82,6 +82,9 @@ function RootLayoutNav() {
           name="sign-in"
           options={{ headerShown: false, animation: "fade_from_bottom" }}
         />
+      </Stack.Protected>
+      <Stack.Protected guard={isSignedIn && !hasCompletedOnboarding}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Screen name="+not-found" />
     </Stack>

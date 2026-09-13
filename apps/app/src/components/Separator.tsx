@@ -13,7 +13,7 @@ export const Separator = ({ text, paddingHorizontal = 0 }: Props) => {
     return (
       <View style={[styles.container, { paddingHorizontal }]}>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
-        <Text style={[styles.separatorText, { color: colors.tabIconDefault }]}>
+        <Text style={[styles.separatorText, { color: colors.textGray }]}>
           {text}
         </Text>
         <View style={[styles.line, { backgroundColor: colors.border }]} />

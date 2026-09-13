@@ -8,6 +8,7 @@
       "outputs": ["dist/**"]
     },
     "lint": {},
+    "test": {},
     "check-lint": {},
     "check-types": {
       "dependsOn": ["^build", "^check-types"]

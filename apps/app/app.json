@@ -50,10 +50,7 @@
         {
           "ios": {
             "useFrameworks": "static",
-            "forceStaticLinking": [
-              "RNFBApp",
-              "RNFBAuth"
-            ]
+            "forceStaticLinking": ["RNFBApp", "RNFBAuth"]
           }
         }
       ],

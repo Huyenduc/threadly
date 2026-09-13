@@ -22,7 +22,7 @@ export class AuthService {
       create: {
         firebaseUid: firebaseUser.uid,
         email: firebaseUser.email ?? null,
-        username: `user_${firebaseUser.uid}`,
+        username: null,
         profile: {
           create: {
             name: firebaseUser.name,

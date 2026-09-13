@@ -43,3 +43,6 @@ app-example
 
 #ios
 /ios
+
+# Vitest reports and artifacts
+.vitest/

@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { bootstrapCurrentUser } from "@/api/auth";
-
-export const currentUserQueryKey = (firebaseUid: string | null) =>
-  ["auth", "current-user", firebaseUid] as const;
+import { QUERY_KEYS } from "@/constants/queryKeys";
 
 export function useCurrentUserQuery(firebaseUid: string | null) {
   return useQuery({
-    queryKey: currentUserQueryKey(firebaseUid),
+    queryKey: QUERY_KEYS.AUTH.currentUser(firebaseUid),
     queryFn: bootstrapCurrentUser,
     enabled: firebaseUid !== null,
     staleTime: 0,
