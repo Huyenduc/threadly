@@ -93,7 +93,7 @@ export default function OnboardingScreen() {
   );
 
   return (
-    <ThemeBackground style={styles.container}>
+    <ThemeBackground dismissKeyboardOnPress style={styles.container}>
       <IconButton Icon={ArrowLeft} color={colors.icon} onPress={signOut} />
       <View style={styles.content}>
         <View style={styles.heading}>
