@@ -1,9 +1,8 @@
 import { Link, Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native";
-
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
 
 export default function NotFoundScreen() {
   const { t } = useTranslation();
@@ -11,12 +10,12 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t("notFound.title") }} />
-      <ThemedView style={styles.container}>
+      <ThemeBackground style={styles.container}>
         <ThemedText type="title">{t("notFound.message")}</ThemedText>
         <Link href="/" style={styles.link}>
           <ThemedText type="link">{t("notFound.goHome")}</ThemedText>
         </Link>
-      </ThemedView>
+      </ThemeBackground>
     </>
   );
 }

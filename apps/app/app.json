@@ -33,6 +33,15 @@
       "expo-router",
       "expo-font",
       "expo-web-browser",
+      [
+        "@react-native-firebase/app",
+        {
+          "ios": {
+            "disableSPM": true
+          }
+        }
+      ],
+      "@react-native-firebase/auth",
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
       "expo-localization",
@@ -41,7 +50,7 @@
         {
           "ios": {
             "useFrameworks": "static",
-            "useModularHeaders": true
+            "forceStaticLinking": ["RNFBApp", "RNFBAuth"]
           }
         }
       ],
@@ -67,7 +76,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "ccaadd7a-cc53-4c6f-93c6-c3967402340d"
+        "projectId": "28723646-1046-4bd6-98af-2ab344848d2a"
       }
     },
     "owner": "huyenduc0601"

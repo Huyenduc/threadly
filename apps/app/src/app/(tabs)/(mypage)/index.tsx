@@ -1,14 +1,9 @@
 import { useRouter } from "expo-router";
 import { Search, Settings, SquareKanban } from "lucide-react-native";
-import {
-  Pressable,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ThemedView } from "@/components/ThemedView";
+import { IconButton } from "@/components/IconButton";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useTheme } from "@/hooks/useTheme";
 
 export default function MyPageScreen() {
@@ -17,7 +12,7 @@ export default function MyPageScreen() {
   const router = useRouter();
 
   return (
-    <ThemedView style={[styles.screen, { paddingTop: insets.top + 24 }]}>
+    <ThemeBackground style={[styles.screen, { paddingTop: insets.top + 24 }]}>
       <View
         style={{
           flexDirection: "row",
@@ -25,7 +20,7 @@ export default function MyPageScreen() {
           alignItems: "center",
         }}
       >
-        <TabBarIcon
+        <IconButton
           onPress={() => {}}
           Icon={SquareKanban}
           color={colors.icon}
@@ -34,15 +29,15 @@ export default function MyPageScreen() {
           }}
         />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-          <TabBarIcon onPress={() => {}} Icon={Search} color={colors.icon} />
-          <TabBarIcon
+          <IconButton onPress={() => {}} Icon={Search} color={colors.icon} />
+          <IconButton
             onPress={() => router.push("/settings")}
             Icon={Settings}
             color={colors.icon}
           />
         </View>
       </View>
-    </ThemedView>
+    </ThemeBackground>
   );
 }
 
@@ -52,24 +47,3 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
 });
-
-const TabBarIcon = ({
-  onPress,
-  Icon,
-  color,
-  style,
-}: {
-  onPress: () => void;
-  color: string;
-  Icon: React.ComponentType<{ size: number; color: string }>;
-  style?: StyleProp<ViewStyle>;
-}) => {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }, style]}
-    >
-      <Icon size={24} color={color} />
-    </Pressable>
-  );
-};

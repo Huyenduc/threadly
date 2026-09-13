@@ -1,10 +1,10 @@
 import {
+  type User as FirebaseUser,
   signOut as firebaseSignOut,
   GoogleAuthProvider,
   getAuth,
   onAuthStateChanged,
   signInWithCredential,
-  type User,
 } from "@react-native-firebase/auth";
 import {
   GoogleSignin,
@@ -18,18 +18,19 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { AppUser } from "@/api/auth";
+import { bootstrapCurrentUser, type User } from "@/api/auth";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
+import { QUERY_KEYS } from "@/constants/queryKeys";
 import { useCurrentUserQuery } from "@/hooks/queries/useCurrentUserQuery";
-import { clearQueryCache } from "@/libs/query";
+import { clearQueryCache, queryClient } from "@/libs/query";
 
 type AuthContextValue = {
   user: User | null;
-  appUser: AppUser | null;
   error: unknown | null;
   isLoading: boolean;
   isSignedIn: boolean;
-  signInWithGoogle: () => Promise<boolean>;
+  hasCompletedOnboarding: boolean;
+  signInWithGoogle: () => Promise<User | null>;
   signOut: () => Promise<void>;
 };
 
@@ -40,16 +41,28 @@ type AuthProviderProps = PropsWithChildren<{
 }>;
 
 export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isFirebaseLoading, setFirebaseLoading] = useState(true);
   const [isInitialLoadingComplete, setInitialLoadingComplete] = useState(false);
-  const currentUserQuery = useCurrentUserQuery(user?.uid ?? null);
-  const isUserLoading = user !== null && currentUserQuery.isFetching;
+  const currentUserQuery = useCurrentUserQuery(firebaseUser?.uid ?? null);
+  const isUserLoading = firebaseUser !== null && currentUserQuery.isFetching;
   const isLoading = isFirebaseLoading || isUserLoading || !areFontsReady;
-  const appUser =
+  const user =
     currentUserQuery.data && !currentUserQuery.isError
       ? currentUserQuery.data
       : null;
+
+  const hasCompletedOnboarding = useMemo(() => {
+    if (!user) {
+      return false;
+    }
+    return (
+      user.username !== null &&
+      user.username.trim() !== "" &&
+      user.profile?.birthday !== null &&
+      user.profile?.birthday !== undefined
+    );
+  }, [user]);
 
   useEffect(() => {
     GoogleSignin.configure({
@@ -59,7 +72,7 @@ export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
     });
 
     return onAuthStateChanged(getAuth(), (nextUser) => {
-      setUser(nextUser);
+      setFirebaseUser(nextUser);
       setFirebaseLoading(false);
     });
   }, []);
@@ -71,7 +84,7 @@ export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
 
     const response = await GoogleSignin.signIn();
     if (!isSuccessResponse(response)) {
-      return false;
+      return null;
     }
 
     const { idToken } = response.data;
@@ -80,8 +93,13 @@ export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
     }
 
     const credential = GoogleAuthProvider.credential(idToken);
-    await signInWithCredential(getAuth(), credential);
-    return true;
+    const userCredential = await signInWithCredential(getAuth(), credential);
+
+    return queryClient.fetchQuery({
+      queryKey: QUERY_KEYS.AUTH.currentUser(userCredential.user.uid),
+      queryFn: bootstrapCurrentUser,
+      staleTime: 0,
+    });
   }, []);
 
   const signOut = useCallback(async () => {
@@ -92,20 +110,21 @@ export function AuthProvider({ children, areFontsReady }: AuthProviderProps) {
   const value = useMemo(
     () => ({
       user,
-      appUser,
       error: currentUserQuery.error,
       isLoading,
-      isSignedIn: user !== null && appUser !== null,
+      isSignedIn: firebaseUser !== null && user !== null,
+      hasCompletedOnboarding,
       signInWithGoogle,
       signOut,
     }),
     [
-      appUser,
       currentUserQuery.error,
+      firebaseUser,
       isLoading,
       signInWithGoogle,
       signOut,
       user,
+      hasCompletedOnboarding,
     ],
   );
 

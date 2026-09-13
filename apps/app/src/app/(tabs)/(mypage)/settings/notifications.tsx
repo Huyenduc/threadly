@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text } from "react-native";
-import { ThemedView } from "@/components/ThemedView";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useTheme } from "@/hooks/useTheme";
 
 export default function NotificationsScreen() {
@@ -8,11 +8,11 @@ export default function NotificationsScreen() {
   const { t } = useTranslation();
 
   return (
-    <ThemedView style={styles.screen}>
+    <ThemeBackground style={styles.screen}>
       <Text style={[styles.text, { color: colors.text }]}>
         {t("notifications.description")}
       </Text>
-    </ThemedView>
+    </ThemeBackground>
   );
 }
 

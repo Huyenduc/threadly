@@ -20,7 +20,7 @@ export function AppLoadingScreen({
   isLoading,
   onAnimationFinish,
 }: AppLoadingScreenProps) {
-  const { isDark } = useTheme();
+  const { isDark, theme } = useTheme();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -44,10 +44,10 @@ export function AppLoadingScreen({
           }
         }}
         resizeMode="contain"
-        source={splashAnimations[isDark ? "dark" : "light"]}
+        source={splashAnimations[theme]}
         style={styles.animation}
       />
-      <StatusBar style={isDark ? "light" : "dark"} />
+      <StatusBar style={theme} />
     </View>
   );
 }

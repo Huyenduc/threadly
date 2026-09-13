@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Bell, ChevronRight, Languages } from "lucide-react-native";
+import { Bell, Languages } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,7 +10,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { ThemedView } from "@/components/ThemedView";
+import { MenuItem } from "@/components/MenuItem";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -36,18 +37,18 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ThemedView style={styles.screen}>
+    <ThemeBackground style={styles.screen}>
       <View style={[styles.section, { borderColor: colors.border }]}>
-        <SettingRow
+        <MenuItem
+          Icon={Languages}
           color={colors.text}
-          icon={<Languages color={colors.icon} size={22} />}
           label={t("settings.language")}
           onPress={() => router.push("/settings/language")}
         />
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        <SettingRow
+        <MenuItem
+          Icon={Bell}
           color={colors.text}
-          icon={<Bell color={colors.icon} size={22} />}
           label={t("settings.notifications")}
           onPress={() => router.push("/settings/notifications")}
         />
@@ -72,32 +73,7 @@ export default function SettingsScreen() {
           ) : null}
         </Pressable>
       </View>
-    </ThemedView>
-  );
-}
-
-function SettingRow({
-  color,
-  icon,
-  label,
-  onPress,
-}: {
-  color: string;
-  icon: React.ReactNode;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      hitSlop={20}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
-    >
-      {icon}
-      <Text style={[styles.label, { color }]}>{label}</Text>
-      <ChevronRight color={color} size={20} />
-    </Pressable>
+    </ThemeBackground>
   );
 }
 
@@ -110,17 +86,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 14,
-  },
-  row: {
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-  },
-  label: {
-    flex: 1,
-    fontSize: 16,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

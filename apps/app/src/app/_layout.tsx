@@ -10,7 +10,7 @@ import {
 } from "expo-router/react-navigation";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
@@ -57,11 +57,11 @@ const styles = StyleSheet.create({
 });
 
 function RootLayoutNav() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, hasCompletedOnboarding } = useAuth();
 
   return (
     <Stack>
-      <Stack.Protected guard={isSignedIn}>
+      <Stack.Protected guard={isSignedIn && hasCompletedOnboarding}>
         <Stack.Screen
           name="(tabs)"
           options={{ headerShown: false, animation: "fade" }}
@@ -69,9 +69,11 @@ function RootLayoutNav() {
         <Stack.Screen
           name="new-post"
           options={{
-            headerShown: false,
             presentation: "modal",
-            animation: "slide_from_bottom",
+            animation: Platform.select({
+              android: "fade_from_bottom",
+              default: "none",
+            }),
           }}
         />
       </Stack.Protected>
@@ -80,6 +82,9 @@ function RootLayoutNav() {
           name="sign-in"
           options={{ headerShown: false, animation: "fade_from_bottom" }}
         />
+      </Stack.Protected>
+      <Stack.Protected guard={isSignedIn && !hasCompletedOnboarding}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Screen name="+not-found" />
     </Stack>

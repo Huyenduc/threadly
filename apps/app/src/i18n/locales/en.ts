@@ -4,6 +4,7 @@ const en = {
     loadingApplication: "Loading application",
     ok: "OK",
     cancel: "Cancel",
+    save: "Save",
   },
 
   auth: {
@@ -17,6 +18,32 @@ const en = {
     signingIn: "Signing in...",
     continueWithGoogle: "Continue with Google",
     terms: "By continuing, you agree to our Terms and Privacy Policy.",
+  },
+
+  onboarding: {
+    back: "Back to sign in",
+    title: "Create a username",
+    description:
+      "Add a username or use our suggestion. You can change it later.",
+    usernameLabel: "Username",
+    usernameMinLength: "Username must be at least 5 characters.",
+    usernameMaxLength: "Username must be no more than 15 characters.",
+    usernameInvalidFormat:
+      "Use only lowercase letters, numbers, periods, or underscores. Periods cannot be first, last, or consecutive.",
+    usernameRules:
+      "Use 5-30 letters, numbers, periods, or underscores. Periods cannot be first, last, or consecutive.",
+    usernameTaken: "This username is already taken.",
+    saveError: "Could not save your username. Please try again.",
+    continue: "Continue",
+  },
+
+  birthday: {
+    title: "When is your birthday?",
+    description:
+      "Please use your own birthday, even if this account is for a business, a pet, or something else. This information won't be visible to anyone unless you choose to share it.",
+    dateLabel: "Birthday",
+    dateLabelWithAge: "Birthday ({{age}} years old)",
+    saveError: "Could not save your onboarding information. Please try again.",
   },
 
   home: {

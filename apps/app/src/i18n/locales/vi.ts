@@ -6,6 +6,7 @@ const vi = {
     loadingApplication: "Đang tải ứng dụng",
     ok: "Đồng ý",
     cancel: "Hủy",
+    save: "Lưu",
   },
 
   auth: {
@@ -20,6 +21,32 @@ const vi = {
     continueWithGoogle: "Tiếp tục với Google",
     terms:
       "Bằng việc tiếp tục, bạn đồng ý với Điều khoản và Chính sách quyền riêng tư của chúng tôi.",
+  },
+
+  onboarding: {
+    back: "Quay lại đăng nhập",
+    title: "Tạo tên người dùng",
+    description:
+      "Thêm tên người dùng hoặc sử dụng gợi ý của chúng tôi. Bạn có thể đổi tên này sau.",
+    usernameLabel: "Tên người dùng",
+    usernameMinLength: "Tên người dùng phải có ít nhất 5 ký tự.",
+    usernameMaxLength: "Tên người dùng không được vượt quá 15 ký tự.",
+    usernameInvalidFormat:
+      "Chỉ dùng chữ thường, chữ số, dấu chấm hoặc gạch dưới. Dấu chấm không được ở đầu, cuối hoặc đứng liên tiếp.",
+    usernameRules:
+      "Dùng 5-30 chữ cái, chữ số, dấu chấm hoặc gạch dưới. Dấu chấm không được ở đầu, cuối hoặc đứng liên tiếp.",
+    usernameTaken: "Tên người dùng này đã được sử dụng.",
+    saveError: "Không thể lưu tên người dùng. Vui lòng thử lại.",
+    continue: "Tiếp",
+  },
+
+  birthday: {
+    title: "Ngày sinh của bạn là khi nào?",
+    description:
+      "Hãy sử dụng ngày sinh của chính bạn, ngay cả khi tài khoản này dành cho doanh nghiệp, thú cưng hay gì đó khác. Thông tin này sẽ không hiển thị với bất kỳ ai trừ khi bạn chọn chia sẻ.",
+    dateLabel: "Ngày sinh",
+    dateLabelWithAge: "Ngày sinh ({{age}} tuổi)",
+    saveError: "Không thể lưu thông tin. Vui lòng thử lại.",
   },
 
   home: {

@@ -46,7 +46,7 @@ export default function TabLayout() {
     <Tabs
       tabBar={(props) => <AnimatedTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: colors.tint,
+        tabBarActiveTintColor: colors.icon,
         headerShown: false,
         tabBarShowLabel: false,
         tabBarButton: HapticTab,
