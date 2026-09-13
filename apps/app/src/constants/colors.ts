@@ -33,6 +33,6 @@ export const Colors = {
     disabled: "#c3c7ce",
     disabledBackground: "#1C1C1E",
     disabledBorder: "#3C3C43",
-    error: "#f87171",
+    error: "#CF6679",
   },
 };

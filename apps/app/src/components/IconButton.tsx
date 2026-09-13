@@ -13,6 +13,7 @@ type IconButtonProps = Omit<PressableProps, "children" | "style"> & {
   color: NonNullable<LucideProps["color"]>;
   size?: LucideProps["size"];
   style?: StyleProp<ViewStyle>;
+  strokeWidth?: LucideProps["strokeWidth"];
 };
 
 /**
@@ -33,10 +34,15 @@ export function IconButton({
   color,
   size = 24,
   style,
+  strokeWidth,
   ...pressableProps
 }: IconButtonProps) {
   const { colors } = useTheme();
   const iconColor = color ?? colors.icon;
+  const contentSize =
+    typeof size === "number"
+      ? { width: size, height: size }
+      : styles.hugContent;
 
   return (
     <Pressable
@@ -44,11 +50,12 @@ export function IconButton({
       {...pressableProps}
       style={({ pressed }) => [
         styles.button,
+        contentSize,
         { opacity: pressed ? 0.7 : 1 },
         style,
       ]}
     >
-      <Icon color={iconColor} size={size} />
+      <Icon color={iconColor} size={size} strokeWidth={strokeWidth} />
     </Pressable>
   );
 }
@@ -57,5 +64,8 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     justifyContent: "center",
+  },
+  hugContent: {
+    alignSelf: "flex-start",
   },
 });

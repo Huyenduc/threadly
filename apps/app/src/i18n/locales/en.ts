@@ -19,6 +19,23 @@ const en = {
     terms: "By continuing, you agree to our Terms and Privacy Policy.",
   },
 
+  onboarding: {
+    back: "Back to sign in",
+    title: "Create a username",
+    description:
+      "Add a username or use our suggestion. You can change it later.",
+    usernameLabel: "Username",
+    usernameMinLength: "Username must be at least 5 characters.",
+    usernameMaxLength: "Username must be no more than 15 characters.",
+    usernameInvalidFormat:
+      "Use only lowercase letters, numbers, periods, or underscores. Periods cannot be first, last, or consecutive.",
+    usernameRules:
+      "Use 5-30 letters, numbers, periods, or underscores. Periods cannot be first, last, or consecutive.",
+    usernameTaken: "This username is already taken.",
+    saveError: "Could not save your username. Please try again.",
+    continue: "Continue",
+  },
+
   home: {
     title: "Home",
     welcome: "Welcome",

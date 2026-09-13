@@ -84,10 +84,7 @@ function RootLayoutNav() {
         />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn && !hasCompletedOnboarding}>
-        <Stack.Screen
-          name="onboarding"
-          options={{ headerShown: false, animation: "fade_from_bottom" }}
-        />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Screen name="+not-found" />
     </Stack>

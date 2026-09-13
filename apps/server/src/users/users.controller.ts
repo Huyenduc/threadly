@@ -1,4 +1,6 @@
-import { Controller, Get } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
+import type { DecodedIdToken } from "firebase-admin/auth";
+import { CurrentFirebaseUser } from "../auth/current-firebase-user.decorator";
 import { UsersService } from "./users.service";
 
 @Controller("users")
@@ -8,5 +10,18 @@ export class UsersController {
   @Get()
   findAll() {
     return this.usersService.findAll();
+  }
+
+  @Get("username/availability")
+  checkUsernameAvailability(@Query("username") username: string) {
+    return this.usersService.checkUsernameAvailability(username);
+  }
+
+  @Patch("me/username")
+  updateMyUsername(
+    @CurrentFirebaseUser() firebaseUser: DecodedIdToken,
+    @Body() body: { username?: unknown },
+  ) {
+    return this.usersService.updateUsername(firebaseUser.uid, body.username);
   }
 }
