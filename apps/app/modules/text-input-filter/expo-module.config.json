@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["TextInputFilterModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.textinputfilter.TextInputFilterModule"]
+  }
+}

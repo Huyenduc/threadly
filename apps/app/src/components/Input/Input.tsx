@@ -18,6 +18,11 @@ import Animated from "react-native-reanimated";
 import { useTheme } from "@/hooks/useTheme";
 import { IconButton } from "../IconButton";
 import { ThemeBackground } from "../ThemeBackground";
+import {
+  INPUT_LINE_HEIGHT,
+  INPUT_WITH_LABEL_PADDING_TOP,
+  MULTILINE_INPUT_WITH_LABEL_PADDING_TOP,
+} from "./constants";
 import { useInputAnimation } from "./hooks";
 import { getInputColors } from "./utils";
 
@@ -56,14 +61,14 @@ export const Input: FC<InputProps> = ({
   const { colors } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const hasValue = value.length > 0;
+
   const {
+    animateLabel,
     animatedLabelTextStyle,
     animatedLabelWrapperStyle,
-    runBlurAnimation,
-    runFocusAnimation,
-    syncFloatToValue,
-  } = useInputAnimation(value.length > 0);
-  const hasValue = value.length > 0;
+    handleContainerLayout,
+  } = useInputAnimation(hasValue, multiline);
   const shouldFloatLabel = isFocused || hasValue;
   const showClearButton = editable && hasValue;
   const inputColors = getInputColors({
@@ -74,34 +79,56 @@ export const Input: FC<InputProps> = ({
 
   useEffect(() => {
     if (!isFocused) {
-      syncFloatToValue(hasValue);
+      animateLabel(hasValue);
     }
-  }, [hasValue, isFocused, syncFloatToValue]);
+  }, [animateLabel, hasValue, isFocused]);
+
+  const clearButton = useMemo(
+    () =>
+      showClearButton ? (
+        <IconButton
+          accessibilityLabel={label ? `Clear ${label}` : "Clear input"}
+          Icon={CircleX}
+          color={colors.textGray}
+          hitSlop={8}
+          strokeWidth={2.5}
+          onPress={() => onChangeText("")}
+          size={17}
+        />
+      ) : null,
+    [colors.textGray, label, onChangeText, showClearButton],
+  );
 
   const renderedRightIcon = useMemo(() => {
-    if (hideRightIcon) {
+    if (hideRightIcon || !editable) {
       return null;
     }
 
-    if (!editable) {
-      return null;
-    }
+    const withClearButton = (accessory: ReactNode) => (
+      <View style={styles.rightIcons}>
+        {clearButton}
+        {accessory}
+      </View>
+    );
 
     if (secureTextEntry) {
-      return (
+      return withClearButton(
         <IconButton
+          accessibilityLabel={
+            isPasswordVisible ? "Hide password" : "Show password"
+          }
           Icon={isPasswordVisible ? EyeOff : Eye}
           color={colors.textGray}
           hitSlop={8}
           strokeWidth={2.5}
           onPress={() => setIsPasswordVisible((visible) => !visible)}
           size={20}
-        />
+        />,
       );
     }
 
     if (errorMessage) {
-      return (
+      return withClearButton(
         <IconButton
           accessible={false}
           disabled
@@ -109,7 +136,7 @@ export const Input: FC<InputProps> = ({
           Icon={CircleAlert}
           color={colors.error}
           size={18}
-        />
+        />,
       );
     }
 
@@ -121,7 +148,7 @@ export const Input: FC<InputProps> = ({
       );
     }
     if (isAvailable) {
-      return (
+      return withClearButton(
         <IconButton
           accessible={false}
           disabled
@@ -129,7 +156,7 @@ export const Input: FC<InputProps> = ({
           Icon={CircleCheck}
           color="#2dbd24"
           size={18}
-        />
+        />,
       );
     }
 
@@ -137,21 +164,9 @@ export const Input: FC<InputProps> = ({
       return rightIcon;
     }
 
-    if (showClearButton) {
-      return (
-        <IconButton
-          Icon={CircleX}
-          color={colors.textGray}
-          hitSlop={8}
-          strokeWidth={2.5}
-          onPress={() => onChangeText("")}
-          size={18}
-        />
-      );
-    }
-
-    return null;
+    return clearButton;
   }, [
+    clearButton,
     colors.error,
     colors.icon,
     colors.textGray,
@@ -161,10 +176,8 @@ export const Input: FC<InputProps> = ({
     isAvailable,
     isChecking,
     isPasswordVisible,
-    onChangeText,
     rightIcon,
     secureTextEntry,
-    showClearButton,
   ]);
 
   return (
@@ -173,13 +186,15 @@ export const Input: FC<InputProps> = ({
         style={[
           styles.inputContainer,
           {
-            height: label && !multiline ? 62 : "auto",
             backgroundColor: inputColors.backgroundColor,
             borderColor: inputColors.borderColor,
           },
         ]}
       >
-        <View style={styles.inputTextContainer}>
+        <View
+          onLayout={handleContainerLayout}
+          style={styles.inputTextContainer}
+        >
           {label && (
             <Animated.Text
               pointerEvents="none"
@@ -190,10 +205,10 @@ export const Input: FC<InputProps> = ({
                 animatedLabelTextStyle,
               ]}
             >
-              {shouldFloatLabel ? label : (placeholder ?? label)}
+              {label}
             </Animated.Text>
           )}
-          <View style={[styles.inputRow, label && styles.inputRowWithLabel]}>
+          <View style={styles.inputRow}>
             <TextInput
               {...textInputProps}
               accessibilityLabel={accessibilityLabel ?? label}
@@ -201,13 +216,13 @@ export const Input: FC<InputProps> = ({
               multiline={multiline}
               onBlur={(event) => {
                 setIsFocused(false);
-                runBlurAnimation(hasValue);
+                animateLabel(hasValue);
                 onBlur?.(event);
               }}
               onChangeText={onChangeText}
               onFocus={(event) => {
                 setIsFocused(true);
-                runFocusAnimation(hasValue);
+                animateLabel(true);
                 onFocus?.(event);
               }}
               placeholder={
@@ -223,10 +238,12 @@ export const Input: FC<InputProps> = ({
                   : colors.disabled
               }
               secureTextEntry={secureTextEntry && !isPasswordVisible}
-              selectionColor={selectionColor ?? "#0a73e8"}
+              selectionColor={selectionColor ?? colors.primary}
               style={[
                 styles.input,
+                label && !multiline && styles.inputWithLabel,
                 multiline && styles.multilineInput,
+                label && multiline && styles.multilineInputWithLabel,
                 { color: editable ? colors.text : colors.disabled },
                 style,
               ]}
@@ -258,10 +275,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 1,
     borderRadius: 16,
+    minHeight: 56,
   },
   inputTextContainer: {
     flex: 1,
-    paddingVertical: 6,
+    alignSelf: "stretch",
+    justifyContent: "center",
   },
   label: {
     position: "absolute",
@@ -271,23 +290,27 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    height: 38,
     padding: 0,
     fontSize: 16,
+    lineHeight: INPUT_LINE_HEIGHT,
+  },
+  inputWithLabel: {
+    paddingTop: INPUT_WITH_LABEL_PADDING_TOP,
   },
   multilineInput: {
     paddingVertical: 6,
     textAlignVertical: "top",
     minHeight: 70,
   },
+  multilineInputWithLabel: {
+    paddingTop: MULTILINE_INPUT_WITH_LABEL_PADDING_TOP,
+    paddingBottom: 8,
+  },
   inputRow: {
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-  },
-  inputRowWithLabel: {
-    marginTop: 9,
   },
   errorMessage: {
     marginTop: 6,
@@ -298,5 +321,10 @@ const styles = StyleSheet.create({
     width: 18,
     alignItems: "center",
     justifyContent: "center",
+  },
+  rightIcons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
 });

@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import type { LayoutChangeEvent } from "react-native";
 import {
   interpolate,
   useAnimatedStyle,
@@ -6,28 +7,25 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import {
+  ACTIVE_INPUT_GROUP_HEIGHT,
   ACTIVE_LABEL_FONT_SIZE,
   ACTIVE_LABEL_TOP,
+  DEFAULT_INPUT_CONTENT_HEIGHT,
   INACTIVE_LABEL_FONT_SIZE,
-  INACTIVE_LABEL_TOP,
   INPUT_ANIMATION_CONFIG,
+  LABEL_LINE_HEIGHT,
 } from "./constants";
 
-export const useInputAnimation = (initialHasValue: boolean) => {
+export const useInputAnimation = (
+  initialHasValue: boolean,
+  multiline: boolean,
+) => {
   const floatSV = useSharedValue(initialHasValue ? 1 : 0);
+  const containerHeightSV = useSharedValue(DEFAULT_INPUT_CONTENT_HEIGHT);
 
-  const runFocusAnimation = useCallback(
-    (hasText: boolean) => {
-      if (!hasText) {
-        floatSV.value = withTiming(1, INPUT_ANIMATION_CONFIG);
-      }
-    },
-    [floatSV],
-  );
-
-  const runBlurAnimation = useCallback(
-    (hasText: boolean) => {
-      floatSV.value = withTiming(hasText ? 1 : 0, INPUT_ANIMATION_CONFIG);
+  const animateLabel = useCallback(
+    (shouldFloat: boolean) => {
+      floatSV.value = withTiming(shouldFloat ? 1 : 0, INPUT_ANIMATION_CONFIG);
     },
     [floatSV],
   );
@@ -36,7 +34,18 @@ export const useInputAnimation = (initialHasValue: boolean) => {
     top: interpolate(
       floatSV.value,
       [0, 1],
-      [INACTIVE_LABEL_TOP, ACTIVE_LABEL_TOP],
+      [
+        Math.max(
+          (containerHeightSV.value - LABEL_LINE_HEIGHT) / 2,
+          ACTIVE_LABEL_TOP,
+        ),
+        multiline
+          ? ACTIVE_LABEL_TOP
+          : Math.max(
+              (containerHeightSV.value - ACTIVE_INPUT_GROUP_HEIGHT) / 2,
+              ACTIVE_LABEL_TOP,
+            ),
+      ],
     ),
   }));
 
@@ -48,18 +57,17 @@ export const useInputAnimation = (initialHasValue: boolean) => {
     ),
   }));
 
-  const syncFloatToValue = useCallback(
-    (hasText: boolean) => {
-      floatSV.value = withTiming(hasText ? 1 : 0, INPUT_ANIMATION_CONFIG);
+  const handleContainerLayout = useCallback(
+    ({ nativeEvent }: LayoutChangeEvent) => {
+      containerHeightSV.value = nativeEvent.layout.height;
     },
-    [floatSV],
+    [containerHeightSV],
   );
 
   return {
+    animateLabel,
     animatedLabelTextStyle,
     animatedLabelWrapperStyle,
-    runBlurAnimation,
-    runFocusAnimation,
-    syncFloatToValue,
+    handleContainerLayout,
   };
 };

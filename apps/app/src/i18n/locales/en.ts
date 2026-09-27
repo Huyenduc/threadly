@@ -5,6 +5,7 @@ const en = {
     ok: "OK",
     cancel: "Cancel",
     save: "Save",
+    openSettings: "Open settings",
   },
 
   auth: {
@@ -61,6 +62,29 @@ const en = {
   newPost: {
     title: "New Post",
     prompt: "Create a new post...",
+    placeholder: "What's new?",
+    selectImage: "Choose photos or videos",
+    photoPermissionTitle: "Media access required",
+    photoPermissionMessage: "Allow media access to choose photos or videos.",
+    galleryTitle: "Gallery",
+    recents: "Recents",
+    galleryDone: "Done",
+    limitedMediaAccess:
+      "Threadly can only see the photos and videos you've selected.",
+    manageMediaAccess: "Manage",
+    selectMorePhotos: "Select more photos",
+    changeMediaSettings: "Change settings",
+    openCamera: "Open camera",
+    cameraPermissionTitle: "Camera access required",
+    cameraPermissionMessage:
+      "Please allow camera access in Settings to take photos.",
+    openSettings: "Open settings",
+    mediaLoadError: "Couldn't load your photos and videos.",
+    tryAgain: "Try again",
+    noMedia: "No photos or videos found.",
+    selectionLimitTitle: "Selection limit",
+    selectionLimitMessage: "You can select up to {{count}} items.",
+    removeMedia: "Remove media",
   },
 
   activity: {

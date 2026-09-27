@@ -13,13 +13,6 @@ export default function DrawerLayout() {
           title: t("drawer.overview"),
         }}
       />
-      <Drawer.Screen
-        name="user/[id]" // This is the name of the page and must match the url from root
-        options={{
-          drawerLabel: t("drawer.user"),
-          title: t("drawer.overview"),
-        }}
-      />
     </Drawer>
   );
 }

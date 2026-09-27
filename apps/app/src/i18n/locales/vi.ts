@@ -7,6 +7,7 @@ const vi = {
     ok: "Đồng ý",
     cancel: "Hủy",
     save: "Lưu",
+    openSettings: "Mở cài đặt",
   },
 
   auth: {
@@ -64,6 +65,29 @@ const vi = {
   newPost: {
     title: "Bài viết mới",
     prompt: "Tạo một bài viết mới...",
+    placeholder: "Bạn đang nghĩ gì?",
+    selectImage: "Chọn ảnh hoặc video",
+    photoPermissionTitle: "Cần quyền truy cập thư viện",
+    photoPermissionMessage: "Hãy cho phép truy cập để chọn ảnh hoặc video.",
+    galleryTitle: "Thư viện",
+    recents: "Gần đây",
+    galleryDone: "Xong",
+    limitedMediaAccess:
+      "Threadly chỉ có thể xem những ảnh và video bạn đã chọn.",
+    manageMediaAccess: "Quản lý",
+    selectMorePhotos: "Chọn thêm ảnh",
+    changeMediaSettings: "Thay đổi cài đặt",
+    openCamera: "Mở camera",
+    cameraPermissionTitle: "Cần quyền truy cập camera",
+    cameraPermissionMessage:
+      "Vui lòng cho phép truy cập camera trong Cài đặt để chụp ảnh.",
+    openSettings: "Mở cài đặt",
+    mediaLoadError: "Không thể tải ảnh và video của bạn.",
+    tryAgain: "Thử lại",
+    noMedia: "Không tìm thấy ảnh hoặc video.",
+    selectionLimitTitle: "Đã đạt giới hạn",
+    selectionLimitMessage: "Bạn có thể chọn tối đa {{count}} mục.",
+    removeMedia: "Xóa nội dung",
   },
 
   activity: {

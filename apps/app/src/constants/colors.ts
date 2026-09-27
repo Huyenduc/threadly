@@ -18,6 +18,7 @@ export const Colors = {
     disabledBackground: "#F5F5F5",
     disabledBorder: "#DADCE0",
     error: "#ef4444",
+    destructive: "#ef4444",
   },
   dark: {
     primary: "#f3f5f7",
@@ -34,5 +35,6 @@ export const Colors = {
     disabledBackground: "#1C1C1E",
     disabledBorder: "#3C3C43",
     error: "#CF6679",
+    destructive: "#FF453A",
   },
 };
