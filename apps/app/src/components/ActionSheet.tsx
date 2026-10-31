@@ -5,14 +5,9 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet";
 import { Fragment, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActionSheetIOS,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActionSheetIOS, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { isAndroid, isIOS } from "@/utils/device";
 
@@ -186,19 +181,13 @@ export function ActionSheet({
                   },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.itemText,
-                    {
-                      color: action.destructive
-                        ? colors.destructive
-                        : colors.text,
-                    },
-                  ]}
+                <ThemedText
+                  color={action.destructive ? "destructive" : "text"}
+                  style={styles.itemText}
                   numberOfLines={1}
                 >
                   {action.label}
-                </Text>
+                </ThemedText>
               </Pressable>
             </Fragment>
           ))}
@@ -214,9 +203,9 @@ export function ActionSheet({
                 { opacity: pressed ? 0.55 : 1 },
               ]}
             >
-              <Text style={[styles.cancelText, { color: colors.destructive }]}>
+              <ThemedText color="destructive" style={styles.cancelText}>
                 {cancelActionLabel}
-              </Text>
+              </ThemedText>
             </Pressable>
           </View>
         )}

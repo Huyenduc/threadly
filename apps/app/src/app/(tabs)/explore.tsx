@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 
 export default function TabTwoScreen() {
   const { t } = useTranslation();
 
   return (
     <View>
-      <Text>{t("activity.screen")}</Text>
+      <ThemedText>{t("activity.screen")}</ThemedText>
     </View>
   );
 }

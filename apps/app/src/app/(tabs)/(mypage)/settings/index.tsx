@@ -3,15 +3,10 @@ import { useRouter } from "expo-router";
 import { Bell, Languages } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { MenuItem } from "@/components/MenuItem";
 import { ThemeBackground } from "@/components/ThemeBackground";
+import { ThemedText } from "@/components/ThemedText";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -64,12 +59,20 @@ export default function SettingsScreen() {
             { opacity: pressed || isSigningOut ? 0.55 : 1 },
           ]}
         >
-          <MaterialCommunityIcons color="#ef4444" name="logout" size={24} />
-          <Text style={styles.logoutText}>
+          <MaterialCommunityIcons
+            color={colors.destructive}
+            name="logout"
+            size={24}
+          />
+          <ThemedText
+            color="destructive"
+            type="defaultSemiBold"
+            style={styles.logoutText}
+          >
             {isSigningOut ? t("auth.loggingOut") : t("auth.logout")}
-          </Text>
+          </ThemedText>
           {isSigningOut ? (
-            <ActivityIndicator color="#ef4444" size="small" />
+            <ActivityIndicator color={colors.destructive} size="small" />
           ) : null}
         </Pressable>
       </View>
@@ -91,14 +94,6 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginLeft: 50,
   },
-  title: {
-    marginBottom: 24,
-    paddingTop: 16,
-    fontSize: 32,
-    lineHeight: 38,
-    fontWeight: "700",
-  },
-
   logoutButton: {
     minHeight: 56,
     flexDirection: "row",
@@ -108,9 +103,6 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     flex: 1,
-    color: "#ef4444",
-    fontSize: 16,
     lineHeight: 22,
-    fontWeight: "600",
   },
 });

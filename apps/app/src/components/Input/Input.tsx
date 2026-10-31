@@ -9,7 +9,6 @@ import { type FC, type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   StyleSheet,
-  Text,
   TextInput,
   type TextInputProps,
   View,
@@ -18,6 +17,7 @@ import Animated from "react-native-reanimated";
 import { useTheme } from "@/hooks/useTheme";
 import { IconButton } from "../IconButton";
 import { ThemeBackground } from "../ThemeBackground";
+import { ThemedText } from "../ThemedText";
 import {
   INPUT_LINE_HEIGHT,
   INPUT_WITH_LABEL_PADDING_TOP,
@@ -254,12 +254,13 @@ export const Input: FC<InputProps> = ({
         </View>
       </ThemeBackground>
       {errorMessage ? (
-        <Text
+        <ThemedText
+          color="error"
           accessibilityLiveRegion="polite"
-          style={[styles.errorMessage, { color: colors.error }]}
+          style={styles.errorMessage}
         >
           {errorMessage}
-        </Text>
+        </ThemedText>
       ) : null}
     </View>
   );

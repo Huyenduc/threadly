@@ -1,33 +1,29 @@
 import { StyleSheet, Text, type TextProps } from "react-native";
+import { type ThemeColors, useTheme } from "@/hooks/useTheme";
 
-import { useTheme } from "@/hooks/useTheme";
+export type ThemedTextColor = keyof Pick<
+  ThemeColors,
+  "text" | "textGray" | "onPrimary" | "error" | "destructive" | "link"
+>;
 
 export type ThemedTextProps = TextProps & {
-  lightColor?: string;
-  darkColor?: string;
+  color?: ThemedTextColor;
   type?: "default" | "title" | "defaultSemiBold" | "subtitle" | "link";
 };
 
 export function ThemedText({
   style,
-  lightColor,
-  darkColor,
+  color,
   type = "default",
   ...rest
 }: ThemedTextProps) {
   const { colors } = useTheme();
+  const resolvedColor: ThemedTextColor =
+    color ?? (type === "link" ? "link" : "text");
 
   return (
     <Text
-      style={[
-        { color: colors.text },
-        type === "default" ? styles.default : undefined,
-        type === "title" ? styles.title : undefined,
-        type === "defaultSemiBold" ? styles.defaultSemiBold : undefined,
-        type === "subtitle" ? styles.subtitle : undefined,
-        type === "link" ? styles.link : undefined,
-        style,
-      ]}
+      style={[{ color: colors[resolvedColor] }, styles[type], style]}
       {...rest}
     />
   );
@@ -36,17 +32,14 @@ export function ThemedText({
 const styles = StyleSheet.create({
   default: {
     fontSize: 16,
-    lineHeight: 24,
   },
   defaultSemiBold: {
     fontSize: 16,
-    lineHeight: 24,
     fontWeight: "600",
   },
   title: {
-    fontSize: 32,
+    fontSize: 24,
     fontWeight: "bold",
-    lineHeight: 32,
   },
   subtitle: {
     fontSize: 20,
@@ -55,6 +48,5 @@ const styles = StyleSheet.create({
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: "#0a7ea4",
   },
 });

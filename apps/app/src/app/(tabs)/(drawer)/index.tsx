@@ -1,12 +1,15 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { ThemedText } from "@/components/ThemedText";
 import { useTabBarAnimation } from "@/hooks/useTabBarAnimation";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function HomeScreen() {
   const { handleScroll, scrollRef, showTabBar } = useTabBarAnimation();
+  const { colors } = useTheme();
   const { t } = useTranslation();
 
   useFocusEffect(
@@ -26,15 +29,23 @@ export default function HomeScreen() {
       {Array.from({ length: 30 }).map((_, index) => (
         <View
           key={`item-${
-            // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
+            // biome-ignore lint/suspicious/noArrayIndexKey: static demo list
             index
           }`}
-          style={styles.item}
+          style={[
+            styles.item,
+            {
+              backgroundColor: colors.background,
+              borderBottomColor: colors.border,
+            },
+          ]}
         >
-          <Text style={styles.text}>
+          <ThemedText style={styles.text}>
             {t("home.item", { number: index + 1 })}
-          </Text>
-          <Text style={styles.subtext}>{t("home.scrollHint")}</Text>
+          </ThemedText>
+          <ThemedText color="textGray" style={styles.subtext}>
+            {t("home.scrollHint")}
+          </ThemedText>
         </View>
       ))}
     </Animated.ScrollView>
@@ -48,8 +59,6 @@ const styles = StyleSheet.create({
   item: {
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-    backgroundColor: "#fff",
   },
   text: {
     fontSize: 18,
@@ -58,6 +67,5 @@ const styles = StyleSheet.create({
   },
   subtext: {
     fontSize: 14,
-    color: "#666",
   },
 });

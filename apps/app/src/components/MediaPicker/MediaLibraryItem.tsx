@@ -11,22 +11,23 @@ import {
   type PressableProps,
   type StyleProp,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type ViewStyle,
 } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { formatDuration } from "@/utils/formatDuration";
 import type { MediaLibraryItemProps, SelectedMedia } from "./type";
 
 const GRID_GAP = 2;
 const GRID_COLUMNS = 3;
+const DISABLED_OPACITY = 0.4;
 
 type MediaLibraryItemContainerProps = PropsWithChildren<
   Pick<
     PressableProps,
-    "accessibilityLabel" | "accessibilityState" | "onPress"
+    "accessibilityLabel" | "accessibilityState" | "onPress" | "disabled"
   > & {
     pressedOpacity?: number;
     style?: StyleProp<ViewStyle>;
@@ -34,12 +35,17 @@ type MediaLibraryItemContainerProps = PropsWithChildren<
 >;
 
 const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
-  const { item, selectedIndex, onSelect, onDeselect } = props;
+  const { item, selectedIndex, onSelect, onDeselect, isMaxSelected } = props;
 
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const isSelected = selectedIndex >= 0;
 
   const openCamera = useCallback(async () => {
+    if (isMaxSelected) {
+      return;
+    }
+
     const cameraPermission = await ImagePicker.requestCameraPermissionsAsync();
 
     if (!cameraPermission.granted) {
@@ -71,35 +77,37 @@ const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
 
     const capturedAsset = result.assets[0];
     const capturedMedia: SelectedMedia = {
-      id: capturedAsset.assetId ?? capturedAsset.uri,
+      id: capturedAsset.uri,
       uri: capturedAsset.uri,
       filename: capturedAsset.fileName ?? `camera-${Date.now()}.jpg`,
       mediaType: MediaType.IMAGE,
       width: capturedAsset.width,
       height: capturedAsset.height,
       duration: null,
+      fileSize: capturedAsset.fileSize ?? undefined,
     };
 
     onSelect(capturedMedia);
-  }, [onSelect, t]);
+  }, [isMaxSelected, onSelect, t]);
 
   const toggleMedia = useCallback(() => {
-    if (item.kind !== "media") {
+    if (item.kind !== "media" || (isMaxSelected && !isSelected)) {
       return;
     }
 
-    if (selectedIndex >= 0) {
+    if (isSelected) {
       onDeselect(item.media);
       return;
     }
 
     onSelect(item.media);
-  }, [item, onDeselect, onSelect, selectedIndex]);
+  }, [isMaxSelected, isSelected, item, onDeselect, onSelect]);
 
   if (item.kind === "camera") {
     return (
       <MediaLibraryItemContainer
         accessibilityLabel={t("newPost.openCamera")}
+        disabled={isMaxSelected}
         onPress={openCamera}
         pressedOpacity={0.65}
         style={[styles.cameraTile, { backgroundColor: colors.surface }]}
@@ -109,7 +117,6 @@ const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
     );
   }
 
-  const isSelected = selectedIndex >= 0;
   const duration = formatDuration(item.media.duration);
 
   return (
@@ -117,6 +124,7 @@ const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
       accessibilityLabel={item.media.filename}
       accessibilityState={{ selected: isSelected }}
       onPress={toggleMedia}
+      disabled={isMaxSelected && !isSelected}
     >
       {/* Use MediaStore/PhotoKit's native thumbnail so it matches the device gallery. */}
       <Image
@@ -128,7 +136,9 @@ const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
       {item.media.mediaType === "video" && (
         <View style={styles.videoBadge}>
           <Play color="#FFFFFF" fill="#FFFFFF" size={13} />
-          {duration ? <Text style={styles.duration}>{duration}</Text> : null}
+          {duration ? (
+            <ThemedText style={styles.duration}>{duration}</ThemedText>
+          ) : null}
         </View>
       )}
 
@@ -142,9 +152,9 @@ const MediaLibraryItemComponent = (props: MediaLibraryItemProps) => {
         ]}
       >
         {isSelected && (
-          <Text style={[styles.selectionIndex, { color: colors.onPrimary }]}>
+          <ThemedText color="onPrimary" style={styles.selectionIndex}>
             {selectedIndex + 1}
-          </Text>
+          </ThemedText>
         )}
       </View>
     </MediaLibraryItemContainer>
@@ -158,7 +168,8 @@ export const MediaLibraryItem = memo(
       previousProps.selectedIndex !== nextProps.selectedIndex ||
       previousProps.onSelect !== nextProps.onSelect ||
       previousProps.onDeselect !== nextProps.onDeselect ||
-      previousProps.item.kind !== nextProps.item.kind
+      previousProps.item.kind !== nextProps.item.kind ||
+      previousProps.isMaxSelected !== nextProps.isMaxSelected
     ) {
       return false;
     }
@@ -227,6 +238,7 @@ const MediaLibraryItemContainer = ({
   onPress,
   pressedOpacity = 1,
   style,
+  disabled,
 }: MediaLibraryItemContainerProps) => {
   const { width } = useWindowDimensions();
   const itemSize = (width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
@@ -235,13 +247,16 @@ const MediaLibraryItemContainer = ({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
+      accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
       onPress={onPress}
+      disabled={disabled}
       style={({ pressed }) => [
         styles.itemContainer,
         { width: itemSize, height: itemSize },
         style,
-        { opacity: pressed ? pressedOpacity : 1 },
+        {
+          opacity: disabled ? DISABLED_OPACITY : pressed ? pressedOpacity : 1,
+        },
       ]}
     >
       {children}

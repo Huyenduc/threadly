@@ -18,11 +18,12 @@ import {
   useMemo,
   useState,
 } from "react";
-import { bootstrapCurrentUser, type User } from "@/api/auth";
+import { bootstrapCurrentUser } from "@/api/auth";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { useCurrentUserQuery } from "@/hooks/queries/useCurrentUserQuery";
 import { clearQueryCache, queryClient } from "@/libs/query";
+import type { User } from "@/types/auth";
 
 type AuthContextValue = {
   user: User | null;

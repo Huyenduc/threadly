@@ -8,9 +8,9 @@ import {
   type PressableProps,
   type StyleProp,
   StyleSheet,
-  Text,
   type ViewStyle,
 } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 
 type MenuItemProps = {
@@ -63,7 +63,7 @@ export function MenuItem({
       ]}
     >
       {Icon && <Icon color={menuIconColor} size={iconSize} />}
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      <ThemedText style={[styles.label, { color }]}>{label}</ThemedText>
       <ChevronRight color={color} size={20} />
     </Pressable>
   );
@@ -79,6 +79,5 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontSize: 16,
   },
 });

@@ -1,9 +1,10 @@
 import { useAtom } from "jotai";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { Checkbox } from "@/components/Checkbox";
 import { ThemeBackground } from "@/components/ThemeBackground";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { LANGUAGES, type LanguageCode } from "@/i18n/config";
 import { languageAtom } from "@/state/global";
@@ -38,9 +39,7 @@ export default function Language() {
               },
             ]}
           >
-            <Text style={{ color: colors.text, fontSize: 16 }}>
-              {lang.label}
-            </Text>
+            <ThemedText>{lang.label}</ThemedText>
             <Checkbox value={isSelected} shape="circle" />
           </Pressable>
         );
@@ -63,10 +62,5 @@ const styles = StyleSheet.create({
     gap: 20,
     padding: 15,
     borderRadius: 15,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 16,
   },
 });

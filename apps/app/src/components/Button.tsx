@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   Pressable,
   type StyleProp,
-  Text,
   type ViewStyle,
 } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 
 type ButtonProps = {
@@ -73,26 +73,18 @@ export const Button: FC<ButtonProps> = ({
           color={variant === "fill" ? colors.onPrimary : colors.text}
         />
       ) : (
-        <Text
+        <ThemedText
+          color={variant === "fill" ? "onPrimary" : "text"}
           numberOfLines={1}
           style={{
             fontWeight: "bold",
             ...(size === "xsmall" && { fontSize: 12 }),
             ...(size === "small" && { fontSize: 14 }),
-            ...(size === "medium" && { fontSize: 16 }),
-            ...(size === "large" && { fontSize: 16 }),
-            ...(variant === "fill" && { color: colors.onPrimary }),
-            ...(variant === "outline" && {
-              color: colors.text,
-            }),
-            ...(variant === "text" && {
-              color: colors.text,
-            }),
             opacity: disabled ? 0.5 : 1,
           }}
         >
           {title}
-        </Text>
+        </ThemedText>
       )}
     </Pressable>
   );

@@ -66,6 +66,14 @@ const vi = {
     title: "Bài viết mới",
     prompt: "Tạo một bài viết mới...",
     placeholder: "Bạn đang nghĩ gì?",
+    post: "Đăng",
+    posting: "Đang đăng...",
+    emptyPost: "Thêm nội dung hoặc chọn media trước khi đăng.",
+    postError: "Không thể tạo bài viết. Vui lòng thử lại.",
+    unsupportedFileType:
+      "Định dạng file không hỗ trợ. Chỉ hỗ trợ JPG, PNG, WEBP, MP4 và MOV.",
+    imageTooLarge: "Mỗi ảnh phải có dung lượng tối đa 10 MB.",
+    videoTooLarge: "Mỗi video phải có dung lượng tối đa 200 MB.",
     selectImage: "Chọn ảnh hoặc video",
     photoPermissionTitle: "Cần quyền truy cập thư viện",
     photoPermissionMessage: "Hãy cho phép truy cập để chọn ảnh hoặc video.",
@@ -85,8 +93,6 @@ const vi = {
     mediaLoadError: "Không thể tải ảnh và video của bạn.",
     tryAgain: "Thử lại",
     noMedia: "Không tìm thấy ảnh hoặc video.",
-    selectionLimitTitle: "Đã đạt giới hạn",
-    selectionLimitMessage: "Bạn có thể chọn tối đa {{count}} mục.",
     removeMedia: "Xóa nội dung",
   },
 

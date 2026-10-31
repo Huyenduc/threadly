@@ -1,14 +1,9 @@
 import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemedText } from "@/components/ThemedText";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -61,12 +56,10 @@ export default function SignInScreen() {
           />
         </View>
 
-        <Text style={[styles.title, { color: colors.text }]}>
-          {t("common.appName")}
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.icon }]}>
+        <ThemedText style={styles.title}>{t("common.appName")}</ThemedText>
+        <ThemedText color="textGray" style={styles.subtitle}>
           {t("auth.subtitle")}
-        </Text>
+        </ThemedText>
       </View>
 
       <View style={styles.actions}>
@@ -93,29 +86,24 @@ export default function SignInScreen() {
               />
             )}
           </View>
-          <Text
-            style={[
-              styles.googleButtonText,
-              { color: isDark ? "#11181c" : "#ffffff" },
-            ]}
-          >
+          <ThemedText color="onPrimary" style={styles.googleButtonText}>
             {isBusy ? t("auth.signingIn") : t("auth.continueWithGoogle")}
-          </Text>
+          </ThemedText>
         </Pressable>
 
         {hasSignInError ? (
-          <Text style={[styles.errorText, { color: "#ef4444" }]}>
+          <ThemedText color="error" style={styles.errorText}>
             {t("auth.signInError")}
-          </Text>
+          </ThemedText>
         ) : sessionError ? (
-          <Text style={[styles.errorText, { color: "#ef4444" }]}>
+          <ThemedText color="error" style={styles.errorText}>
             {t("auth.sessionError")}
-          </Text>
+          </ThemedText>
         ) : null}
 
-        <Text style={[styles.terms, { color: colors.textGray }]}>
+        <ThemedText color="textGray" style={styles.terms}>
           {t("auth.terms")}
-        </Text>
+        </ThemedText>
       </View>
     </SafeAreaView>
   );
@@ -157,7 +145,6 @@ const styles = StyleSheet.create({
   subtitle: {
     maxWidth: 310,
     marginTop: 12,
-    fontSize: 16,
     lineHeight: 24,
     textAlign: "center",
   },
@@ -187,7 +174,6 @@ const styles = StyleSheet.create({
     height: 20,
   },
   googleButtonText: {
-    fontSize: 16,
     fontWeight: "700",
   },
   terms: {

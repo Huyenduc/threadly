@@ -63,6 +63,14 @@ const en = {
     title: "New Post",
     prompt: "Create a new post...",
     placeholder: "What's new?",
+    post: "Post",
+    posting: "Posting...",
+    emptyPost: "Add text or select media before posting.",
+    postError: "Couldn't create this post. Please try again.",
+    unsupportedFileType:
+      "Unsupported file format. Only JPG, PNG, WEBP, MP4, and MOV are supported.",
+    imageTooLarge: "Each photo must be 10 MB or smaller.",
+    videoTooLarge: "Each video must be 200 MB or smaller.",
     selectImage: "Choose photos or videos",
     photoPermissionTitle: "Media access required",
     photoPermissionMessage: "Allow media access to choose photos or videos.",
@@ -82,8 +90,6 @@ const en = {
     mediaLoadError: "Couldn't load your photos and videos.",
     tryAgain: "Try again",
     noMedia: "No photos or videos found.",
-    selectionLimitTitle: "Selection limit",
-    selectionLimitMessage: "You can select up to {{count}} items.",
     removeMedia: "Remove media",
   },
 
