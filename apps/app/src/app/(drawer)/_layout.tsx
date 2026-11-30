@@ -185,7 +185,7 @@ function FeedDrawerContent({ navigation }: DrawerContentComponentProps) {
 }
 
 export default function DrawerLayout() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const isHomePathname = pathname === "/";
@@ -211,7 +211,7 @@ export default function DrawerLayout() {
         options={({ route }) => {
           const focusedTab = getFocusedRouteNameFromRoute(route) ?? "index";
           const canSwipe = isHomePathname && focusedTab === "index";
-          
+
           return {
             swipeEnabled: canSwipe,
             swipeEdgeWidth: canSwipe ? width : 0,
