@@ -120,6 +120,13 @@ const en = {
   drawer: {
     overview: "Overview",
     user: "User",
+    feeds: "Feeds",
+    yourAlgo: "Your algo",
+    forYou: "For you",
+    following: "Following",
+    disappearingPosts: "Ghost posts",
+    liked: "Liked",
+    saved: "Saved",
   },
 
   notFound: {

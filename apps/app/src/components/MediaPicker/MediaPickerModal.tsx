@@ -5,13 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   Linking,
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -21,6 +19,7 @@ import { ActionSheet } from "../ActionSheet";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { Separator } from "../Separator";
+import { ThemedText } from "../ThemedText";
 import { MediaLibraryItem } from "./MediaLibraryItem";
 import type { GalleryItem, MediaPickerModalProps, SelectedMedia } from "./type";
 
@@ -36,20 +35,12 @@ type AlbumOption = {
   title: string;
 };
 
-async function resolveAssets(
-  nativeAssets: MediaLibrary.Asset[],
-): Promise<SelectedMedia[]> {
-  const assetInfoResults = await Promise.allSettled(
-    nativeAssets.map((asset) => asset.getInfo()),
-  );
+type ActiveSheet = "manage" | "album" | null;
 
-  return assetInfoResults.flatMap((result) => {
-    if (result.status === "rejected") {
-      return [];
-    }
-
-    const asset = result.value;
-
+function mapMetadataAssets(
+  metadataList: MediaLibrary.AssetMetadata[],
+): SelectedMedia[] {
+  return metadataList.flatMap((asset) => {
     if (
       asset.mediaType !== MediaLibrary.MediaType.IMAGE &&
       asset.mediaType !== MediaLibrary.MediaType.VIDEO
@@ -60,15 +51,41 @@ async function resolveAssets(
     return [
       {
         id: asset.id,
-        uri: asset.uri,
-        filename: asset.filename,
+        uri: asset.id,
+        filename: asset.filename ?? "",
         mediaType: asset.mediaType,
-        width: asset.width,
-        height: asset.height,
+        width: asset.width ?? 0,
+        height: asset.height ?? 0,
         duration: asset.duration,
       },
     ];
   });
+}
+
+async function resolveSelectedMedia(
+  selection: SelectedMedia[],
+): Promise<SelectedMedia[]> {
+  return Promise.all(
+    selection.map(async (media) => {
+      if (media.uri.startsWith("file://")) {
+        return media;
+      }
+
+      try {
+        const info = await new MediaLibrary.Asset(media.id).getInfo();
+        return {
+          ...media,
+          uri: info.uri,
+          filename: info.filename || media.filename,
+          width: info.width || media.width,
+          height: info.height || media.height,
+          duration: info.duration ?? media.duration,
+        };
+      } catch {
+        return media;
+      }
+    }),
+  );
 }
 
 async function loadAssetPage(offset: number, album: MediaLibrary.Album | null) {
@@ -88,12 +105,12 @@ async function loadAssetPage(offset: number, album: MediaLibrary.Album | null) {
     query = query.album(album);
   }
 
-  const nativeAssets = await query.exe();
+  const metadataList = await query.exeForMetadata();
 
   return {
-    assets: await resolveAssets(nativeAssets),
-    nextOffset: offset + nativeAssets.length,
-    hasMore: nativeAssets.length === ASSET_PAGE_SIZE,
+    assets: mapMetadataAssets(metadataList),
+    nextOffset: offset + metadataList.length,
+    hasMore: metadataList.length === ASSET_PAGE_SIZE,
   };
 }
 
@@ -121,7 +138,6 @@ export function MediaPickerModal({
 }: MediaPickerModalProps) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const selectionLimit = Math.max(0, Math.trunc(maxSelection));
 
   const [assets, setAssets] = useState<SelectedMedia[]>([]);
   const [selectedMedia, setSelectedMedia] = useState<SelectedMedia[]>([]);
@@ -129,11 +145,12 @@ export function MediaPickerModal({
     useState<MediaLibrary.PermissionResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isResolvingSelection, setIsResolvingSelection] = useState(false);
   const [hasLoadError, setHasLoadError] = useState(false);
-  const [isManageMenuVisible, setIsManageMenuVisible] = useState(false);
-  const [isAlbumMenuVisible, setIsAlbumMenuVisible] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   const [albumOptions, setAlbumOptions] = useState<AlbumOption[]>([]);
   const [selectedAlbum, setSelectedAlbum] = useState<AlbumOption | null>(null);
+
   const loadRequestIdRef = useRef(0);
   const paginationRef = useRef({
     nextOffset: 0,
@@ -143,6 +160,7 @@ export function MediaPickerModal({
   const selectedAlbumRef = useRef<MediaLibrary.Album | null>(null);
   const selectedMediaRef = useRef<SelectedMedia[]>([]);
   const shouldRefreshOnActiveRef = useRef(false);
+
   const selectedIds = useMemo(
     () => selectedMedia.map((media) => media.id),
     [selectedMedia],
@@ -150,24 +168,15 @@ export function MediaPickerModal({
   const hasMediaAccess =
     permission?.granted || permission?.accessPrivileges === "limited";
   const permissionDenied = permission !== null && !hasMediaAccess;
-
   const showEmptyState =
     permissionDenied || hasLoadError || (isLoading && assets.length === 0);
 
   const mergeAssetPage = useCallback(
     (loadedAssets: SelectedMedia[], replaceAssets: boolean) => {
-      const loadedMediaById = new Map(
-        loadedAssets.map((asset) => [asset.id, asset]),
-      );
-      const refreshedSelection = selectedMediaRef.current.map(
-        (asset) => loadedMediaById.get(asset.id) ?? asset,
-      );
-      selectedMediaRef.current = refreshedSelection;
-      setSelectedMedia(refreshedSelection);
-
       if (replaceAssets) {
-        const retainedSelection = refreshedSelection.filter(
-          (asset) => !loadedMediaById.has(asset.id),
+        const loadedIds = new Set(loadedAssets.map((asset) => asset.id));
+        const retainedSelection = selectedMediaRef.current.filter(
+          (asset) => !loadedIds.has(asset.id),
         );
         setAssets([...retainedSelection, ...loadedAssets]);
         return;
@@ -175,14 +184,10 @@ export function MediaPickerModal({
 
       setAssets((currentAssets) => {
         const currentIds = new Set(currentAssets.map((asset) => asset.id));
-        const refreshedAssets = currentAssets.map(
-          (asset) => loadedMediaById.get(asset.id) ?? asset,
-        );
         const newAssets = loadedAssets.filter(
           (asset) => !currentIds.has(asset.id),
         );
-
-        return [...refreshedAssets, ...newAssets];
+        return [...currentAssets, ...newAssets];
       });
     },
     [],
@@ -220,10 +225,10 @@ export function MediaPickerModal({
 
       setPermission(nextPermission);
 
-      const hasAccess =
-        nextPermission.granted || nextPermission.accessPrivileges === "limited";
-
-      if (!hasAccess) {
+      if (
+        !nextPermission.granted &&
+        nextPermission.accessPrivileges !== "limited"
+      ) {
         setAssets(selectedMediaRef.current);
         return;
       }
@@ -240,13 +245,10 @@ export function MediaPickerModal({
         isLoading: false,
       };
       mergeAssetPage(firstPage.assets, true);
-    } catch (error) {
-      if (requestId !== loadRequestIdRef.current) {
-        return;
+    } catch {
+      if (requestId === loadRequestIdRef.current) {
+        setHasLoadError(true);
       }
-
-      console.error("Failed to load media library", error);
-      setHasLoadError(true);
     } finally {
       if (requestId === loadRequestIdRef.current) {
         setIsLoading(false);
@@ -281,10 +283,8 @@ export function MediaPickerModal({
         isLoading: false,
       };
       mergeAssetPage(nextPage.assets, false);
-    } catch (error) {
-      if (requestId === loadRequestIdRef.current) {
-        console.error("Failed to load more media library assets", error);
-      }
+    } catch {
+      // Ignore background pagination errors; user can scroll again to retry.
     } finally {
       if (requestId === loadRequestIdRef.current) {
         paginationRef.current.isLoading = false;
@@ -297,27 +297,21 @@ export function MediaPickerModal({
     if (!visible) {
       loadRequestIdRef.current += 1;
       shouldRefreshOnActiveRef.current = false;
-      paginationRef.current = {
-        nextOffset: 0,
-        hasMore: false,
-        isLoading: false,
-      };
       selectedAlbumRef.current = null;
       setSelectedAlbum(null);
       setAlbumOptions([]);
-      setIsAlbumMenuVisible(false);
-      setIsManageMenuVisible(false);
+      setActiveSheet(null);
       setIsLoading(false);
       setIsLoadingMore(false);
+      setIsResolvingSelection(false);
       return;
     }
 
-    const nextSelection = initialSelection.slice(0, selectionLimit);
-    selectedMediaRef.current = nextSelection;
-    setSelectedMedia(nextSelection);
-    setAssets(nextSelection);
+    selectedMediaRef.current = initialSelection;
+    setSelectedMedia(initialSelection);
+    setAssets(initialSelection);
     void loadAssets();
-  }, [initialSelection, loadAssets, selectionLimit, visible]);
+  }, [initialSelection, loadAssets, visible]);
 
   useEffect(() => {
     if (!visible) {
@@ -325,12 +319,10 @@ export function MediaPickerModal({
     }
 
     const subscription = AppState.addEventListener("change", (nextState) => {
-      if (nextState !== "active" || !shouldRefreshOnActiveRef.current) {
-        return;
+      if (nextState === "active" && shouldRefreshOnActiveRef.current) {
+        shouldRefreshOnActiveRef.current = false;
+        void loadAssets();
       }
-
-      shouldRefreshOnActiveRef.current = false;
-      void loadAssets();
     });
 
     return () => subscription.remove();
@@ -349,9 +341,7 @@ export function MediaPickerModal({
           setAlbumOptions(nextAlbumOptions);
         }
       })
-      .catch((error) => {
-        console.error("Failed to load media albums", error);
-      });
+      .catch(() => undefined);
 
     return () => {
       isCancelled = true;
@@ -370,35 +360,22 @@ export function MediaPickerModal({
     [assets],
   );
 
-  const selectMedia = useCallback(
-    (media: SelectedMedia) => {
-      const currentSelection = selectedMediaRef.current;
+  const selectMedia = useCallback((media: SelectedMedia) => {
+    const currentSelection = selectedMediaRef.current;
 
-      if (currentSelection.some((asset) => asset.id === media.id)) {
-        return;
-      }
+    if (currentSelection.some((asset) => asset.id === media.id)) {
+      return;
+    }
 
-      if (currentSelection.length >= selectionLimit) {
-        Alert.alert(
-          t("newPost.selectionLimitTitle"),
-          t("newPost.selectionLimitMessage", { count: selectionLimit }),
-        );
-        return;
-      }
-
-      const nextSelection = [...currentSelection, media];
-      selectedMediaRef.current = nextSelection;
-      setSelectedMedia(nextSelection);
-      setAssets((currentAssets) => {
-        if (currentAssets.some((asset) => asset.id === media.id)) {
-          return currentAssets;
-        }
-
-        return [media, ...currentAssets];
-      });
-    },
-    [selectionLimit, t],
-  );
+    const nextSelection = [...currentSelection, media];
+    selectedMediaRef.current = nextSelection;
+    setSelectedMedia(nextSelection);
+    setAssets((currentAssets) =>
+      currentAssets.some((asset) => asset.id === media.id)
+        ? currentAssets
+        : [media, ...currentAssets],
+    );
+  }, []);
 
   const deselectMedia = useCallback((media: SelectedMedia) => {
     const nextSelection = selectedMediaRef.current.filter(
@@ -409,32 +386,22 @@ export function MediaPickerModal({
   }, []);
 
   const manageLimitedAccess = useCallback(async () => {
-    setIsManageMenuVisible(false);
+    setActiveSheet(null);
 
     try {
       await MediaLibrary.presentPermissionsPicker(["photo", "video"]);
       await loadAssets();
-    } catch (error) {
-      console.error("Failed to update media permissions", error);
+    } catch {
       setHasLoadError(true);
     }
   }, [loadAssets]);
 
   const openAppSettings = useCallback(() => {
-    setIsManageMenuVisible(false);
+    setActiveSheet(null);
     shouldRefreshOnActiveRef.current = true;
-    void Linking.openSettings().catch((error) => {
+    void Linking.openSettings().catch(() => {
       shouldRefreshOnActiveRef.current = false;
-      console.error("Failed to open app settings", error);
     });
-  }, []);
-
-  const closeManageMenu = useCallback(() => {
-    setIsManageMenuVisible(false);
-  }, []);
-
-  const closeAlbumMenu = useCallback(() => {
-    setIsAlbumMenuVisible(false);
   }, []);
 
   const selectAlbum = useCallback(
@@ -442,35 +409,25 @@ export function MediaPickerModal({
       selectedAlbumRef.current = nextAlbum?.album ?? null;
       setSelectedAlbum(nextAlbum);
       setAssets([]);
-      setIsAlbumMenuVisible(false);
+      setActiveSheet(null);
       void loadAssets();
     },
     [loadAssets],
   );
 
-  const handleModalRequestClose = useCallback(() => {
-    if (isAlbumMenuVisible) {
-      closeAlbumMenu();
+  const handleDone = useCallback(async () => {
+    if (isResolvingSelection) {
       return;
     }
 
-    if (isManageMenuVisible) {
-      closeManageMenu();
-      return;
+    setIsResolvingSelection(true);
+    try {
+      const resolved = await resolveSelectedMedia(selectedMedia);
+      onDone(resolved);
+    } finally {
+      setIsResolvingSelection(false);
     }
-
-    onClose();
-  }, [
-    closeAlbumMenu,
-    closeManageMenu,
-    isAlbumMenuVisible,
-    isManageMenuVisible,
-    onClose,
-  ]);
-
-  const handleDone = useCallback(() => {
-    onDone(selectedMedia);
-  }, [onDone, selectedMedia]);
+  }, [isResolvingSelection, onDone, selectedMedia]);
 
   const manageMenuActions = useMemo(
     () => [
@@ -487,6 +444,7 @@ export function MediaPickerModal({
     ],
     [manageLimitedAccess, openAppSettings, t],
   );
+
   const albumMenuActions = useMemo(
     () => [
       {
@@ -502,7 +460,9 @@ export function MediaPickerModal({
     ],
     [albumOptions, selectAlbum, t],
   );
+
   const selectedAlbumTitle = selectedAlbum?.title ?? t("newPost.recents");
+  const isMaxSelected = selectedMedia.length >= maxSelection;
 
   const renderItem = useCallback(
     ({ item }: { item: GalleryItem }) => (
@@ -511,17 +471,18 @@ export function MediaPickerModal({
         selectedIndex={
           item.kind === "media" ? selectedIds.indexOf(item.media.id) : -1
         }
+        isMaxSelected={isMaxSelected}
         onSelect={selectMedia}
         onDeselect={deselectMedia}
       />
     ),
-    [deselectMedia, selectMedia, selectedIds],
+    [deselectMedia, isMaxSelected, selectMedia, selectedIds],
   );
 
   return (
     <Modal
       animationType="slide"
-      onRequestClose={handleModalRequestClose}
+      onRequestClose={() => (activeSheet ? setActiveSheet(null) : onClose())}
       presentationStyle="fullScreen"
       statusBarTranslucent
       visible={visible}
@@ -543,26 +504,24 @@ export function MediaPickerModal({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={selectedAlbumTitle}
-              onPress={() => setIsAlbumMenuVisible(true)}
+              onPress={() => setActiveSheet("album")}
               style={({ pressed }) => [
                 styles.albumSelector,
                 { opacity: pressed ? 0.6 : 1 },
               ]}
             >
-              <Text
-                numberOfLines={1}
-                style={[styles.title, { color: colors.text }]}
-              >
+              <ThemedText numberOfLines={1} style={styles.title}>
                 {selectedAlbumTitle}
-              </Text>
+              </ThemedText>
               <ChevronDown color={colors.icon} size={18} />
             </Pressable>
 
             <Button
               title={t("newPost.galleryDone")}
               variant="text"
-              disabled={selectedMedia.length === 0}
-              onPress={handleDone}
+              loading={isResolvingSelection}
+              disabled={selectedMedia.length === 0 || isResolvingSelection}
+              onPress={() => void handleDone()}
             />
           </View>
 
@@ -576,13 +535,13 @@ export function MediaPickerModal({
                 },
               ]}
             >
-              <Text style={[styles.permissionText, { color: colors.textGray }]}>
+              <ThemedText color="textGray" style={styles.permissionText}>
                 {t("newPost.limitedMediaAccess")}
-              </Text>
+              </ThemedText>
               <Button
                 title={t("newPost.manageMediaAccess")}
                 variant="text"
-                onPress={() => setIsManageMenuVisible(true)}
+                onPress={() => setActiveSheet("manage")}
               />
             </View>
           )}
@@ -595,23 +554,19 @@ export function MediaPickerModal({
             extraData={selectedIds}
             ItemSeparatorComponent={Separator}
             keyExtractor={(item) => item.id}
+            renderItem={renderItem}
             ListEmptyComponent={
               <View style={styles.centerContent}>
                 {permissionDenied ? (
                   <View style={styles.emptyStateContent}>
                     <View style={styles.permissionDetails}>
                       <Settings color={colors.icon} size={34} />
-                      <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                      <ThemedText style={styles.emptyTitle}>
                         {t("newPost.photoPermissionTitle")}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.emptyMessage,
-                          { color: colors.textGray },
-                        ]}
-                      >
+                      </ThemedText>
+                      <ThemedText color="textGray" style={styles.emptyMessage}>
                         {t("newPost.photoPermissionMessage")}
-                      </Text>
+                      </ThemedText>
                     </View>
 
                     <Button
@@ -622,9 +577,9 @@ export function MediaPickerModal({
                   </View>
                 ) : hasLoadError ? (
                   <View style={styles.emptyStateContent}>
-                    <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                    <ThemedText style={styles.emptyTitle}>
                       {t("newPost.mediaLoadError")}
-                    </Text>
+                    </ThemedText>
                     <Button
                       title={t("newPost.tryAgain")}
                       onPress={() => void loadAssets()}
@@ -647,21 +602,17 @@ export function MediaPickerModal({
             numColumns={GRID_COLUMNS}
             onEndReached={() => void loadMoreAssets()}
             onEndReachedThreshold={0.5}
-            renderItem={renderItem}
             contentContainerStyle={styles.grid}
             ListEmptyComponentStyle={styles.emptyList}
             showsVerticalScrollIndicator={false}
           />
 
           <ActionSheet
-            visible={isManageMenuVisible}
-            onClose={closeManageMenu}
-            actions={manageMenuActions}
-          />
-          <ActionSheet
-            visible={isAlbumMenuVisible}
-            onClose={closeAlbumMenu}
-            actions={albumMenuActions}
+            visible={activeSheet !== null}
+            onClose={() => setActiveSheet(null)}
+            actions={
+              activeSheet === "manage" ? manageMenuActions : albumMenuActions
+            }
           />
         </SafeAreaView>
       </GestureHandlerRootView>

@@ -8,6 +8,7 @@ export type SelectedMedia = {
   width: number;
   height: number;
   duration: number | null;
+  fileSize?: number;
 };
 
 export type MediaPickerModalProps = {
@@ -27,4 +28,5 @@ export type MediaLibraryItemProps = {
   selectedIndex: number;
   onSelect: (media: SelectedMedia) => void;
   onDeselect: (media: SelectedMedia) => void;
+  isMaxSelected: boolean;
 };

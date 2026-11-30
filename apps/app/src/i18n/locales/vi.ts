@@ -123,6 +123,13 @@ const vi = {
   drawer: {
     overview: "Tổng quan",
     user: "Người dùng",
+    feeds: "Bảng feed",
+    yourAlgo: "Thuật toán của bạn",
+    forYou: "Dành cho bạn",
+    following: "Đang theo dõi",
+    disappearingPosts: "Bài viết tự hủy",
+    liked: "Đã thích",
+    saved: "Đã lưu",
   },
 
   notFound: {
