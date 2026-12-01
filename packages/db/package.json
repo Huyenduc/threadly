@@ -23,6 +23,8 @@
     "db:migrate": "prisma migrate dev",
     "db:dev": "pnpm db:migrate",
     "db:deploy": "prisma migrate deploy",
+    "db:preview:migrate": "dotenv -e .env.preview -- prisma migrate deploy",
+    "db:prod:migrate": "dotenv -e .env.production -- prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:test": "tsx scripts/test-database.ts",
     "db:format": "prisma format"
@@ -33,6 +35,7 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^24.0.0",
+    "dotenv-cli": "^11.0.0",
     "prisma": "^7.0.0",
     "tsx": "^4.20.0",
     "typescript": "5.9.2"

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",
+    "start:clear": "expo start --clear",
     "start:android": "expo start --android",
     "start:ios": "expo start --ios",
     "run:android": "expo run:android",
