@@ -1,14 +1,17 @@
 import { StyleSheet, Text, type TextProps } from "react-native";
-import { type ThemeColors, useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useTheme";
 
-export type ThemedTextColor = keyof Pick<
-  ThemeColors,
-  "text" | "textGray" | "onPrimary" | "error" | "destructive" | "link"
->;
+export type ThemedTextColor =
+  | "text"
+  | "textGray"
+  | "onPrimary"
+  | "error"
+  | "destructive"
+  | "link";
 
 export type ThemedTextProps = TextProps & {
   color?: ThemedTextColor;
-  type?: "default" | "title" | "defaultSemiBold" | "subtitle" | "link";
+  type?: keyof typeof styles;
 };
 
 export function ThemedText({
@@ -18,15 +21,9 @@ export function ThemedText({
   ...rest
 }: ThemedTextProps) {
   const { colors } = useTheme();
-  const resolvedColor: ThemedTextColor =
-    color ?? (type === "link" ? "link" : "text");
+  const textColor = colors[color ?? (type === "link" ? "link" : "text")];
 
-  return (
-    <Text
-      style={[{ color: colors[resolvedColor] }, styles[type], style]}
-      {...rest}
-    />
-  );
+  return <Text style={[{ color: textColor }, styles[type], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
