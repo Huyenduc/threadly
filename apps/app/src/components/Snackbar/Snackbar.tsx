@@ -1,6 +1,22 @@
-import { useCallback, useEffect, useRef } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import {
+  type LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from "react-native-gesture-handler";
 import R, {
   useAnimatedStyle,
   useDerivedValue,
@@ -8,50 +24,51 @@ import R, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FullWindowOverlay } from "react-native-screens";
 import { scheduleOnRN } from "react-native-worklets";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { isIOS } from "@/utils/device";
 import { springConfig } from "@/utils/springConfig";
+import { Duration, type SnackbarMeta } from "./state";
 
-const THRESHOLD_TRANSLATE_Y_FOR_CLOSING = -20;
+const CLOSE_SWIPE_THRESHOLD = 20;
 const COEFFICIENT = 0.25;
 const SNACKBAR_HEIGHT = 60;
 
-type Props = {
+type Props = SnackbarMeta & {
   id: string;
-  opened: boolean;
-  text: string;
-  icon?: ({ color, size }: { color: string; size: number }) => React.ReactNode;
-  buttonText?: string;
-  onPressButton?: () => void;
+  isOpen: boolean;
   close: () => void;
   onCloseCompletely: (id: string) => void;
 };
 
 export const Snackbar: React.FC<Props> = ({
   id,
-  opened,
+  isOpen,
   text,
+  position = "top",
+  duration = Duration.LENGTH_SHORT,
+  textColor,
+  backgroundColor = "surface",
+  numberOfLines = 2,
   icon,
-  buttonText,
-  onPressButton,
+  action,
   close,
   onCloseCompletely,
 }) => {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const basePosition = -(SNACKBAR_HEIGHT + 10);
-  const openPosition = insets.top;
+  const isBottom = position === "bottom";
+  const openPosition = isBottom ? -insets.bottom : insets.top;
 
   const { colors } = useTheme();
+  const snackbarRef = useRef<View>(null);
+  const snackbarHeight = useSharedValue(SNACKBAR_HEIGHT);
   const initialized = useSharedValue(false);
-  // Whether the snackbar is about to close (Có đang chuẩn bị đóng hay không)
   const willClose = useSharedValue<boolean>(false);
-  // Screen Y coordinate when panning starts; null when not touching (Tọa độ Y trên màn hình khi bắt đầu kéo; là null khi không chạm)
   const panStartY = useSharedValue<number | null>(null);
-  // Screen Y coordinate while panning; null when not touching (Tọa độ Y trên màn hình trong lúc kéo; là null khi không chạm)
   const panY = useSharedValue<number | null>(null);
-  // Distance dragged while panning; null when not touching (Khoảng cách đang kéo khi pan; là null khi không chạm)
   const panOffset = useDerivedValue(() => {
     if (panStartY.value !== null && panY.value !== null) {
       const diff = panY.value - panStartY.value;
@@ -59,33 +76,39 @@ export const Snackbar: React.FC<Props> = ({
     }
     return null;
   });
-  // Snackbar position (Vị trí của Snackbar)
+
+  // Snackbar position
   const translateY = useDerivedValue(() => {
-    // Before opening (Trước khi mở)
-    if (opened === false && initialized.value === false) {
+    const basePosition = isBottom
+      ? snackbarHeight.value + 10
+      : -(snackbarHeight.value + 10);
+
+    // Before opening
+    if (isOpen === false && initialized.value === false) {
       return basePosition;
     }
 
-    // While dragging/holding (Khi đang giữ và kéo)
+    // While dragging/holding
     if (panOffset.value !== null) {
       const offset = panOffset.value;
-      const v = offset < 0 ? offset : offset * COEFFICIENT;
+      const isClosingDirection = isBottom ? offset > 0 : offset < 0;
+      const v = isClosingDirection ? offset : offset * COEFFICIENT;
       return openPosition + v;
     }
 
-    // When closing: animate back to the closed position (Khi chuẩn bị đóng: quay về vị trí đã đóng)
+    // When closing: animate back to the closed position
     if (willClose.value === true) {
       return withSpring(basePosition, springConfig, () => {
         scheduleOnRN(onCloseCompletely, id);
       });
     }
 
-    // Otherwise: when opening or returning to the open position (Ngược lại: khi mở hoặc quay về vị trí đang mở)
+    // Otherwise: when opening or returning to the open position
     return withSpring(openPosition, springConfig);
   });
 
   //
-  // Open/close timer (Bộ đếm thời gian đóng/mở)
+  // Open/close timer
   //
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -115,10 +138,12 @@ export const Snackbar: React.FC<Props> = ({
       panY.value = event.absoluteY;
     })
     .onEnd(() => {
-      if (
-        panOffset.value &&
-        panOffset.value < THRESHOLD_TRANSLATE_Y_FOR_CLOSING
-      ) {
+      const shouldClose =
+        panOffset.value !== null &&
+        (isBottom
+          ? panOffset.value > CLOSE_SWIPE_THRESHOLD
+          : panOffset.value < -CLOSE_SWIPE_THRESHOLD);
+      if (shouldClose) {
         willClose.value = true;
         scheduleOnRN(close);
       }
@@ -126,7 +151,9 @@ export const Snackbar: React.FC<Props> = ({
       panY.value = null;
     })
     .onFinalize(() => {
-      scheduleOnRN(restartCloseTimer, 2000);
+      if (duration !== Duration.LENGTH_INDEFINITE) {
+        scheduleOnRN(restartCloseTimer, duration);
+      }
     });
 
   //
@@ -134,21 +161,47 @@ export const Snackbar: React.FC<Props> = ({
   //
   useEffect(() => {
     // When opening
-    if (opened) {
+    if (isOpen) {
       willClose.value = false;
-      restartCloseTimer(5000);
+      if (duration !== Duration.LENGTH_INDEFINITE) {
+        restartCloseTimer(duration);
+      }
     }
 
     // When closing
-    if (!opened && initialized.value) {
+    if (!isOpen && initialized.value) {
       willClose.value = true;
       clearCloseTimer();
     }
-  }, [opened, clearCloseTimer, restartCloseTimer, initialized, willClose]);
+  }, [
+    isOpen,
+    duration,
+    clearCloseTimer,
+    restartCloseTimer,
+    initialized,
+    willClose,
+  ]);
 
   useEffect(() => {
     initialized.value = true;
-  }, [initialized]);
+    return () => {
+      clearCloseTimer();
+    };
+  }, [initialized, clearCloseTimer]);
+
+  useLayoutEffect(() => {
+    const rect = snackbarRef.current?.getBoundingClientRect();
+    if (rect) {
+      snackbarHeight.value = rect.height;
+    }
+  }, [snackbarHeight]);
+
+  const onLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      snackbarHeight.value = e.nativeEvent.layout.height;
+    },
+    [snackbarHeight],
+  );
 
   //
   // animated style
@@ -159,36 +212,99 @@ export const Snackbar: React.FC<Props> = ({
     };
   });
 
-  return (
-    <R.View style={[styles.container, { width: windowWidth }, animatedStyle]}>
-      <GestureDetector gesture={gesture}>
-        <R.View style={[styles.snackbar, { width: windowWidth - 10 * 2 }]}>
-          <View style={styles.iconAndText}>
-            {!!icon && icon({ color: colors.icon, size: 22 })}
-            <ThemedText style={styles.text} numberOfLines={2}>
-              {text}
-            </ThemedText>
-          </View>
-          {!!buttonText && (
-            <Pressable
-              style={({ pressed }) => ({
-                opacity: pressed ? 0.5 : 1,
-              })}
-              onPress={onPressButton}
-              hitSlop={10}
-            >
+  const content = useMemo(
+    () => (
+      <R.View
+        style={[
+          styles.container,
+          isBottom ? { bottom: 0 } : { top: 0 },
+          { width: windowWidth },
+          animatedStyle,
+        ]}
+      >
+        <GestureDetector gesture={gesture}>
+          <R.View
+            ref={snackbarRef}
+            onLayout={onLayout}
+            style={[
+              styles.snackbar,
+              {
+                width: windowWidth - 10 * 2,
+                backgroundColor: colors[backgroundColor],
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <View style={styles.iconAndText}>
+              {!!icon &&
+                icon({
+                  color: textColor ? colors[textColor] : colors.icon,
+                  size: 22,
+                })}
               <ThemedText
-                style={[styles.button, { color: colors.primary }]}
-                onPress={onPressButton}
+                style={[
+                  styles.text,
+                  textColor ? { color: colors[textColor] } : undefined,
+                ]}
+                numberOfLines={numberOfLines}
               >
-                {buttonText}
+                {text}
               </ThemedText>
-            </Pressable>
-          )}
-        </R.View>
-      </GestureDetector>
-    </R.View>
+            </View>
+            {!!action && (
+              <Pressable
+                style={({ pressed }) => ({
+                  opacity: pressed ? 0.5 : 1,
+                })}
+                onPress={action.onPress}
+                hitSlop={10}
+              >
+                <ThemedText
+                  style={[
+                    styles.button,
+                    { color: colors[action.textColor ?? "primary"] },
+                  ]}
+                  onPress={action.onPress}
+                >
+                  {action.text}
+                </ThemedText>
+              </Pressable>
+            )}
+          </R.View>
+        </GestureDetector>
+      </R.View>
+    ),
+    [
+      isBottom,
+      windowWidth,
+      animatedStyle,
+      gesture,
+      onLayout,
+      colors,
+      backgroundColor,
+      icon,
+      textColor,
+      numberOfLines,
+      text,
+      action,
+    ],
   );
+
+  // Render above iOS modals with GestureHandlerRootView so swipe gestures work
+  if (isIOS) {
+    return (
+      <FullWindowOverlay>
+        <GestureHandlerRootView
+          style={StyleSheet.absoluteFill}
+          pointerEvents="box-none"
+        >
+          {content}
+        </GestureHandlerRootView>
+      </FullWindowOverlay>
+    );
+  }
+
+  return content;
 };
 
 Snackbar.displayName = "Snackbar";
@@ -196,20 +312,19 @@ Snackbar.displayName = "Snackbar";
 const styles = StyleSheet.create({
   container: {
     position: "absolute",
-    top: 0,
     alignItems: "center",
   },
   snackbar: {
-    backgroundColor: "#fefefe",
-    height: SNACKBAR_HEIGHT,
+    minHeight: SNACKBAR_HEIGHT,
     maxWidth: 600,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 15,
+    paddingVertical: 12,
     borderRadius: 10,
+    borderCurve: "continuous",
     borderWidth: 1,
-    borderColor: "#aeaeae",
   },
   iconAndText: {
     flexDirection: "row",
