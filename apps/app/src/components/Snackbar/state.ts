@@ -20,7 +20,7 @@ export type SnackbarMeta = {
   backgroundColor?: keyof ThemeColors;
   /** The max number of text lines to allow before ellipsizing. */
   numberOfLines?: number;
-  action: {
+  action?: {
     text: string;
     textColor?: keyof ThemeColors;
     onPress: () => void;

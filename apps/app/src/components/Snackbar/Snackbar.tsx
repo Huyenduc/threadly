@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 import { scheduleOnRN } from "react-native-worklets";
 import { ThemedText } from "@/components/ThemedText";
+import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
 import { useTheme } from "@/hooks/useTheme";
 import { isIOS } from "@/utils/device";
 import { springConfig } from "@/utils/springConfig";
@@ -60,7 +61,9 @@ export const Snackbar: React.FC<Props> = ({
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isBottom = position === "bottom";
-  const openPosition = isBottom ? -insets.bottom : insets.top;
+  const openPosition = isBottom
+    ? -(insets.bottom + TAB_BAR_HEIGHT)
+    : insets.top;
 
   const { colors } = useTheme();
   const snackbarRef = useRef<View>(null);
@@ -83,8 +86,8 @@ export const Snackbar: React.FC<Props> = ({
       ? snackbarHeight.value + 10
       : -(snackbarHeight.value + 10);
 
-    // Before opening
-    if (isOpen === false && initialized.value === false) {
+    // Start off-screen on initial mount so opening animates from basePosition
+    if (initialized.value === false) {
       return basePosition;
     }
 
@@ -98,9 +101,16 @@ export const Snackbar: React.FC<Props> = ({
 
     // When closing: animate back to the closed position
     if (willClose.value === true) {
-      return withSpring(basePosition, springConfig, () => {
-        scheduleOnRN(onCloseCompletely, id);
+      return withSpring(basePosition, springConfig, (finished) => {
+        if (finished) {
+          scheduleOnRN(onCloseCompletely, id);
+        }
       });
+    }
+
+    // Stay off-screen if mounted closed without a closing animation
+    if (isOpen === false) {
+      return basePosition;
     }
 
     // Otherwise: when opening or returning to the open position
@@ -143,15 +153,15 @@ export const Snackbar: React.FC<Props> = ({
         (isBottom
           ? panOffset.value > CLOSE_SWIPE_THRESHOLD
           : panOffset.value < -CLOSE_SWIPE_THRESHOLD);
+      panStartY.value = null;
+      panY.value = null;
       if (shouldClose) {
         willClose.value = true;
         scheduleOnRN(close);
       }
-      panStartY.value = null;
-      panY.value = null;
     })
     .onFinalize(() => {
-      if (duration !== Duration.LENGTH_INDEFINITE) {
+      if (!willClose.value && duration !== Duration.LENGTH_INDEFINITE) {
         scheduleOnRN(restartCloseTimer, duration);
       }
     });
@@ -189,6 +199,7 @@ export const Snackbar: React.FC<Props> = ({
     };
   }, [initialized, clearCloseTimer]);
 
+  // Update snackbar height when layout changes
   useLayoutEffect(() => {
     const rect = snackbarRef.current?.getBoundingClientRect();
     if (rect) {
