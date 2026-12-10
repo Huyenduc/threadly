@@ -23,10 +23,27 @@ export type SnackbarMeta = {
   action?: {
     text: string;
     textColor?: keyof ThemeColors;
-    onPress: () => void;
+    closeOnPress?: boolean;
+    onPress?: () => void;
   };
   icon?: ({ color, size }: { color: string; size: number }) => React.ReactNode;
 };
 
-export const snackbarsAtom = atom<Record<string, SnackbarMeta>>({});
-export const activeSnackbarIdAtom = atom<string | null>(null);
+export type SnackbarItem = SnackbarMeta & {
+  id: string;
+  isOpen: boolean;
+};
+
+export const MAX_VISIBLE_STACK = 3;
+
+export const snackbarsAtom = atom<SnackbarItem[]>([]);
+
+export const snackbarTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+export const clearSnackbarTimer = (id: string) => {
+  const timer = snackbarTimers.get(id);
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    snackbarTimers.delete(id);
+  }
+};

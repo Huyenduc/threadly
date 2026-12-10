@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { memo, useCallback, useEffect, useMemo } from "react";
 import {
   type LayoutChangeEvent,
   Pressable,
@@ -12,230 +6,287 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import R, {
+  Easing,
+  type SharedValue,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FullWindowOverlay } from "react-native-screens";
 import { scheduleOnRN } from "react-native-worklets";
 import { ThemedText } from "@/components/ThemedText";
 import { TAB_BAR_HEIGHT } from "@/constants/tabBar";
 import { useTheme } from "@/hooks/useTheme";
-import { isIOS } from "@/utils/device";
 import { springConfig } from "@/utils/springConfig";
-import { Duration, type SnackbarMeta } from "./state";
+import { Duration, MAX_VISIBLE_STACK, type SnackbarMeta } from "./state";
 
 const CLOSE_SWIPE_THRESHOLD = 20;
 const COEFFICIENT = 0.25;
 const SNACKBAR_HEIGHT = 60;
+const STACK_OFFSET = 10;
+const STACK_SCALE_STEP = 0.05;
+const CLOSE_BASE_DURATION = 280;
+const CLOSE_MAX_DURATION = 480;
 
 type Props = SnackbarMeta & {
   id: string;
   isOpen: boolean;
-  close: () => void;
+  stackIndex: number;
+  zIndex: number;
+  frontHeightSV: SharedValue<number>;
+  close: (id: string) => void;
+  pauseTimer: (id: string) => void;
+  resumeTimer: (id: string, duration: Duration) => void;
   onCloseCompletely: (id: string) => void;
 };
 
-export const Snackbar: React.FC<Props> = ({
-  id,
-  isOpen,
-  text,
-  position = "top",
-  duration = Duration.LENGTH_SHORT,
-  textColor,
-  backgroundColor = "surface",
-  numberOfLines = 2,
-  icon,
-  action,
-  close,
-  onCloseCompletely,
-}) => {
-  const { width: windowWidth } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const isBottom = position === "bottom";
-  const openPosition = isBottom
-    ? -(insets.bottom + TAB_BAR_HEIGHT)
-    : insets.top;
+export const Snackbar: React.FC<Props> = memo(
+  ({
+    id,
+    isOpen,
+    stackIndex,
+    zIndex,
+    frontHeightSV,
+    text,
+    position = "top",
+    duration = Duration.LENGTH_SHORT,
+    textColor,
+    backgroundColor = "surface",
+    numberOfLines = 2,
+    icon,
+    action,
+    close,
+    pauseTimer,
+    resumeTimer,
+    onCloseCompletely,
+  }) => {
+    const { width: windowWidth } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const isBottom = position === "bottom";
+    const openPosition = isBottom
+      ? -(insets.bottom + TAB_BAR_HEIGHT)
+      : insets.top;
 
-  const { colors } = useTheme();
-  const snackbarRef = useRef<View>(null);
-  const snackbarHeight = useSharedValue(SNACKBAR_HEIGHT);
-  const initialized = useSharedValue(false);
-  const willClose = useSharedValue<boolean>(false);
-  const panStartY = useSharedValue<number | null>(null);
-  const panY = useSharedValue<number | null>(null);
-  const panOffset = useDerivedValue(() => {
-    if (panStartY.value !== null && panY.value !== null) {
-      const diff = panY.value - panStartY.value;
-      return diff;
-    }
-    return null;
-  });
+    const { colors } = useTheme();
+    const snackbarHeight = useSharedValue(SNACKBAR_HEIGHT);
+    const hasMeasuredHeight = useSharedValue(false);
+    const stackIndexSV = useSharedValue(stackIndex);
+    const initialized = useSharedValue(false);
+    const willClose = useSharedValue<boolean>(false);
+    const panStartY = useSharedValue<number | null>(null);
+    const panY = useSharedValue<number | null>(null);
+    const panOffset = useDerivedValue(() =>
+      panStartY.value !== null && panY.value !== null
+        ? panY.value - panStartY.value
+        : null,
+    );
 
-  // Snackbar position
-  const translateY = useDerivedValue(() => {
-    const basePosition = isBottom
-      ? snackbarHeight.value + 10
-      : -(snackbarHeight.value + 10);
+    // Snackbar position
+    const translateY = useDerivedValue(() => {
+      const basePosition = isBottom
+        ? snackbarHeight.value + 10
+        : -(snackbarHeight.value + 10);
 
-    // Start off-screen on initial mount so opening animates from basePosition
-    if (initialized.value === false) {
-      return basePosition;
-    }
+      const visibleStackIndex = Math.min(
+        stackIndexSV.value,
+        MAX_VISIBLE_STACK - 1,
+      );
+      const scaleReduction = visibleStackIndex * STACK_SCALE_STEP;
+      const heightDiff =
+        stackIndexSV.value > 0 && hasMeasuredHeight.value
+          ? Math.max(0, frontHeightSV.value - snackbarHeight.value)
+          : 0;
+      const stackOffset =
+        heightDiff +
+        visibleStackIndex * STACK_OFFSET +
+        (scaleReduction * snackbarHeight.value) / 2;
+      const targetOpenPosition = isBottom
+        ? openPosition - stackOffset
+        : openPosition + stackOffset;
 
-    // While dragging/holding
-    if (panOffset.value !== null) {
-      const offset = panOffset.value;
-      const isClosingDirection = isBottom ? offset > 0 : offset < 0;
-      const v = isClosingDirection ? offset : offset * COEFFICIENT;
-      return openPosition + v;
-    }
-
-    // When closing: animate back to the closed position
-    if (willClose.value === true) {
-      return withSpring(basePosition, springConfig, (finished) => {
-        if (finished) {
-          scheduleOnRN(onCloseCompletely, id);
+      // New front item starts off-screen; items revealed behind the stack start in place
+      if (
+        initialized.value === false ||
+        (stackIndexSV.value > 0 && hasMeasuredHeight.value === false)
+      ) {
+        if (!isOpen) {
+          return basePosition;
         }
-      });
-    }
-
-    // Stay off-screen if mounted closed without a closing animation
-    if (isOpen === false) {
-      return basePosition;
-    }
-
-    // Otherwise: when opening or returning to the open position
-    return withSpring(openPosition, springConfig);
-  });
-
-  //
-  // Open/close timer
-  //
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  const restartCloseTimer = useCallback(
-    (time: number) => {
-      clearTimeout(closeTimer.current);
-      closeTimer.current = setTimeout(() => {
-        close();
-      }, time);
-    },
-    [close],
-  );
-  const clearCloseTimer = useCallback(() => {
-    clearTimeout(closeTimer.current);
-  }, []);
-
-  //
-  // Gesture
-  //
-  const gesture = Gesture.Pan()
-    .onStart((event) => {
-      scheduleOnRN(clearCloseTimer);
-      panStartY.value = event.absoluteY;
-    })
-    .onUpdate((event) => {
-      panY.value = event.absoluteY;
-    })
-    .onEnd(() => {
-      const shouldClose =
-        panOffset.value !== null &&
-        (isBottom
-          ? panOffset.value > CLOSE_SWIPE_THRESHOLD
-          : panOffset.value < -CLOSE_SWIPE_THRESHOLD);
-      panStartY.value = null;
-      panY.value = null;
-      if (shouldClose) {
-        willClose.value = true;
-        scheduleOnRN(close);
+        return stackIndexSV.value > 0 ? targetOpenPosition : basePosition;
       }
-    })
-    .onFinalize(() => {
-      if (!willClose.value && duration !== Duration.LENGTH_INDEFINITE) {
-        scheduleOnRN(restartCloseTimer, duration);
+
+      // While dragging/holding
+      if (panOffset.value !== null) {
+        const offset = panOffset.value;
+        const isClosingDirection = isBottom ? offset > 0 : offset < 0;
+        const v = isClosingDirection ? offset : offset * COEFFICIENT;
+        return targetOpenPosition + v;
       }
+
+      // When closing (via swipe, timer, or close button): always animate to basePosition
+      if (willClose.value === true || isOpen === false) {
+        const closeDuration = Math.min(
+          CLOSE_MAX_DURATION,
+          Math.round(CLOSE_BASE_DURATION + snackbarHeight.value * 0.5),
+        );
+        return withTiming(
+          basePosition,
+          {
+            duration: closeDuration,
+            easing: Easing.inOut(Easing.cubic),
+          },
+          (finished) => {
+            if (finished) {
+              scheduleOnRN(onCloseCompletely, id);
+            }
+          },
+        );
+      }
+
+      // Otherwise: when opening or returning to the open position
+      return withSpring(targetOpenPosition, springConfig);
     });
 
-  //
-  // Effects
-  //
-  useEffect(() => {
-    // When opening
-    if (isOpen) {
-      willClose.value = false;
-      if (duration !== Duration.LENGTH_INDEFINITE) {
-        restartCloseTimer(duration);
+    //
+    // Gesture
+    //
+    const gesture = useMemo(
+      () =>
+        Gesture.Pan()
+          .enabled(isOpen && stackIndex === 0)
+          .activeOffsetY([-10, 10])
+          .onStart((event) => {
+            scheduleOnRN(pauseTimer, id);
+            panStartY.value = event.absoluteY;
+          })
+          .onUpdate((event) => {
+            panY.value = event.absoluteY;
+          })
+          .onEnd(() => {
+            const shouldClose =
+              panOffset.value !== null &&
+              (isBottom
+                ? panOffset.value > CLOSE_SWIPE_THRESHOLD
+                : panOffset.value < -CLOSE_SWIPE_THRESHOLD);
+            panStartY.value = null;
+            panY.value = null;
+            if (shouldClose) {
+              willClose.value = true;
+              scheduleOnRN(close, id);
+            }
+          })
+          .onFinalize(() => {
+            if (!willClose.value && duration !== Duration.LENGTH_INDEFINITE) {
+              scheduleOnRN(resumeTimer, id, duration);
+            }
+          }),
+      [
+        id,
+        isOpen,
+        stackIndex,
+        isBottom,
+        duration,
+        close,
+        pauseTimer,
+        resumeTimer,
+        panStartY,
+        panY,
+        panOffset,
+        willClose,
+      ],
+    );
+
+    //
+    // Effects
+    //
+    useEffect(() => {
+      initialized.value = true;
+    }, [initialized]);
+
+    useEffect(() => {
+      stackIndexSV.value = stackIndex;
+      if (isOpen && stackIndex === 0 && hasMeasuredHeight.value) {
+        frontHeightSV.value = snackbarHeight.value;
       }
-    }
+    }, [
+      isOpen,
+      stackIndex,
+      stackIndexSV,
+      frontHeightSV,
+      snackbarHeight,
+      hasMeasuredHeight,
+    ]);
 
-    // When closing
-    if (!isOpen && initialized.value) {
-      willClose.value = true;
-      clearCloseTimer();
-    }
-  }, [
-    isOpen,
-    duration,
-    clearCloseTimer,
-    restartCloseTimer,
-    initialized,
-    willClose,
-  ]);
+    const onLayout = useCallback(
+      (e: LayoutChangeEvent) => {
+        const height = e.nativeEvent.layout.height;
+        snackbarHeight.value = height;
+        hasMeasuredHeight.value = true;
+        if (isOpen && stackIndex === 0) {
+          frontHeightSV.value = height;
+        }
+      },
+      [snackbarHeight, hasMeasuredHeight, isOpen, stackIndex, frontHeightSV],
+    );
 
-  useEffect(() => {
-    initialized.value = true;
-    return () => {
-      clearCloseTimer();
-    };
-  }, [initialized, clearCloseTimer]);
+    const handleActionPress = useCallback(() => {
+      if (action?.closeOnPress !== false) {
+        close(id);
+      }
+      action?.onPress?.();
+    }, [action, close, id]);
 
-  // Update snackbar height when layout changes
-  useLayoutEffect(() => {
-    const rect = snackbarRef.current?.getBoundingClientRect();
-    if (rect) {
-      snackbarHeight.value = rect.height;
-    }
-  }, [snackbarHeight]);
+    //
+    // animated style
+    //
+    const scale = useDerivedValue(() => {
+      const visibleStackIndex = Math.min(
+        stackIndexSV.value,
+        MAX_VISIBLE_STACK - 1,
+      );
+      const targetScale = 1 - visibleStackIndex * STACK_SCALE_STEP;
+      if (initialized.value === false) {
+        return targetScale;
+      }
+      return withSpring(targetScale, springConfig);
+    });
 
-  const onLayout = useCallback(
-    (e: LayoutChangeEvent) => {
-      snackbarHeight.value = e.nativeEvent.layout.height;
-    },
-    [snackbarHeight],
-  );
+    const opacity = useDerivedValue(() => {
+      if (
+        stackIndexSV.value > 0 &&
+        (initialized.value === false || hasMeasuredHeight.value === false)
+      ) {
+        return 0;
+      }
+      return withSpring(
+        stackIndexSV.value >= MAX_VISIBLE_STACK ? 0 : 1,
+        springConfig,
+      );
+    });
 
-  //
-  // animated style
-  //
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }],
-    };
-  });
+    const animatedStyle = useAnimatedStyle(() => {
+      return {
+        opacity: opacity.value,
+        transform: [{ translateY: translateY.value }, { scale: scale.value }],
+      };
+    });
 
-  const content = useMemo(
-    () => (
+    return (
       <R.View
+        pointerEvents={isOpen && stackIndex === 0 ? "box-none" : "none"}
         style={[
           styles.container,
           isBottom ? { bottom: 0 } : { top: 0 },
-          { width: windowWidth },
+          { width: windowWidth, zIndex },
           animatedStyle,
         ]}
       >
         <GestureDetector gesture={gesture}>
           <R.View
-            ref={snackbarRef}
             onLayout={onLayout}
             style={[
               styles.snackbar,
@@ -267,7 +318,7 @@ export const Snackbar: React.FC<Props> = ({
                 style={({ pressed }) => ({
                   opacity: pressed ? 0.5 : 1,
                 })}
-                onPress={action.onPress}
+                onPress={handleActionPress}
                 hitSlop={10}
               >
                 <ThemedText
@@ -275,7 +326,6 @@ export const Snackbar: React.FC<Props> = ({
                     styles.button,
                     { color: colors[action.textColor ?? "primary"] },
                   ]}
-                  onPress={action.onPress}
                 >
                   {action.text}
                 </ThemedText>
@@ -284,39 +334,9 @@ export const Snackbar: React.FC<Props> = ({
           </R.View>
         </GestureDetector>
       </R.View>
-    ),
-    [
-      isBottom,
-      windowWidth,
-      animatedStyle,
-      gesture,
-      onLayout,
-      colors,
-      backgroundColor,
-      icon,
-      textColor,
-      numberOfLines,
-      text,
-      action,
-    ],
-  );
-
-  // Render above iOS modals with GestureHandlerRootView so swipe gestures work
-  if (isIOS) {
-    return (
-      <FullWindowOverlay>
-        <GestureHandlerRootView
-          style={StyleSheet.absoluteFill}
-          pointerEvents="box-none"
-        >
-          {content}
-        </GestureHandlerRootView>
-      </FullWindowOverlay>
     );
-  }
-
-  return content;
-};
+  },
+);
 
 Snackbar.displayName = "Snackbar";
 
