@@ -1,3 +1,4 @@
+import { SnackbarHost } from "@/components/Snackbar";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import "@/i18n"; // Initialize i18next once at app startup
@@ -42,6 +43,7 @@ export default function RootLayout() {
           <TabBarProvider>
             <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
               <RootLayoutNav />
+              <SnackbarHost />
             </ThemeProvider>
           </TabBarProvider>
         </AuthProvider>
