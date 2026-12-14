@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -10,6 +11,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiExtraModels,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -19,6 +21,8 @@ import {
   CurrentAppUser,
   type CurrentAppUserValue,
 } from "../auth/current-app-user.decorator";
+import { DeleteTempMediaBatchDto } from "./dto/delete-temp-media.dto";
+import { InitiateMediaUploadDto } from "./dto/initiate-media-upload.dto";
 import {
   MediaIdParamsDto,
   UploadIdParamsDto,
@@ -42,6 +46,25 @@ import { MediaUploadsService } from "./media-uploads.service";
 @Controller("media-uploads")
 export class MediaUploadsController {
   constructor(private readonly mediaUploadsService: MediaUploadsService) {}
+
+  @Post("initiate")
+  @ApiOperation({
+    summary: "Create a temporary media record and initiate upload",
+  })
+  @ApiCreatedResponse({
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(InitiateSingleUploadResponseDto) },
+        { $ref: getSchemaPath(InitiateMultipartUploadResponseDto) },
+      ],
+    },
+  })
+  initiateStandalone(
+    @CurrentAppUser() user: CurrentAppUserValue,
+    @Body() body: InitiateMediaUploadDto,
+  ) {
+    return this.mediaUploadsService.initiateStandalone(user.id, body);
+  }
 
   @Post(":mediaId/initiate")
   @ApiOperation({ summary: "Initiate a single or multipart media upload" })
@@ -93,6 +116,30 @@ export class MediaUploadsController {
     @Param() params: UploadIdParamsDto,
   ) {
     return this.mediaUploadsService.complete(user.id, params.uploadId);
+  }
+
+  @Delete("media")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: "Delete multiple unattached temporary media uploads",
+  })
+  @ApiNoContentResponse()
+  async removeTempMediaBatch(
+    @CurrentAppUser() user: CurrentAppUserValue,
+    @Body() body: DeleteTempMediaBatchDto,
+  ): Promise<void> {
+    await this.mediaUploadsService.removeTempMediaBatch(user.id, body.mediaIds);
+  }
+
+  @Delete("media/:mediaId")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: "Delete an unattached temporary media upload" })
+  @ApiNoContentResponse()
+  async removeTempMedia(
+    @CurrentAppUser() user: CurrentAppUserValue,
+    @Param() params: MediaIdParamsDto,
+  ): Promise<void> {
+    await this.mediaUploadsService.removeTempMedia(user.id, params.mediaId);
   }
 
   @Delete(":uploadId")

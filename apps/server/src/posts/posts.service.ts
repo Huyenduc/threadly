@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -9,18 +10,12 @@ import {
   MediaUploadStatus,
   MediaUploadType,
   PostMediaStatus,
-  PostMediaType,
   PostStatus,
   PostVisibility,
   type Prisma,
   PrismaClient,
 } from "@threadly/db";
-import {
-  IMAGE_MAX_BYTES,
-  IMAGE_MIME_TYPES,
-  VIDEO_MAX_BYTES,
-  VIDEO_MIME_TYPES,
-} from "../media-uploads/media-upload.constants";
+import { MEDIA_MIME_EXTENSIONS } from "../media-uploads/media-upload.constants";
 import { R2Service } from "../storage/r2.service";
 import type { CreatePostDto } from "./dto/create-post.dto";
 import type { PostFeedQueryDto } from "./dto/post-params.dto";
@@ -38,20 +33,29 @@ const postInclude = {
 
 type PostWithRelations = Prisma.PostGetPayload<{ include: typeof postInclude }>;
 
-const MIME_EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "video/mp4": "mp4",
-  "video/quicktime": "mov",
-};
-
 function isUniqueConstraintError(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
     error.code === "P2002"
+  );
+}
+
+function isR2NotFoundError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const candidate = error as {
+    name?: string;
+    $metadata?: { httpStatusCode?: number };
+  };
+
+  return (
+    candidate.name === "NoSuchKey" ||
+    candidate.name === "NotFound" ||
+    candidate.$metadata?.httpStatusCode === 404
   );
 }
 
@@ -74,46 +78,77 @@ export class PostsService {
     }
 
     const postId = randomUUID();
+    const mediaMoves = await this.prepareMediaMoves(
+      userId,
+      postId,
+      input.mediaIds,
+    );
+    const copiedKeys: string[] = [];
 
     try {
-      const post = await this.prisma.post.create({
-        data: {
-          id: postId,
-          authorId: userId,
-          clientRequestId: input.clientRequestId,
-          content: input.content ?? null,
-          visibility: input.visibility,
-          media: {
-            create: input.media.map((media, sortOrder) => {
-              const mediaId = randomUUID();
-              const extension = MIME_EXTENSIONS[media.mimeType];
+      await Promise.all(
+        mediaMoves.map(async (move) => {
+          await this.r2.copyObject(move.sourceKey, move.destinationKey);
+          copiedKeys.push(move.destinationKey);
+        }),
+      );
+    } catch (error) {
+      await Promise.allSettled(
+        copiedKeys.map((key) => this.r2.deleteObject(key)),
+      );
 
-              if (!extension) {
-                throw new BadRequestException(
-                  "Media MIME type is not supported",
-                );
-              }
+      if (isR2NotFoundError(error)) {
+        throw new GoneException(
+          "Uploaded media has expired, please upload again",
+        );
+      }
 
-              return {
-                id: mediaId,
-                type: media.type,
-                storageKey: `posts/${userId}/${postId}/${mediaId}.${extension}`,
-                originalFilename: media.originalFilename,
-                mimeType: media.mimeType,
-                sizeBytes: BigInt(media.sizeBytes),
-                width: media.width,
-                height: media.height,
-                durationMs: media.durationMs,
-                sortOrder,
-              };
-            }),
+      throw error;
+    }
+
+    try {
+      const post = await this.prisma.$transaction(async (tx) => {
+        await tx.post.create({
+          data: {
+            id: postId,
+            authorId: userId,
+            clientRequestId: input.clientRequestId,
+            content: input.content ?? null,
+            visibility: input.visibility,
+            status: PostStatus.PUBLISHED,
+            publishedAt: new Date(),
           },
-        },
-        include: postInclude,
+        });
+
+        await Promise.all(
+          mediaMoves.map((move) =>
+            tx.postMedia.update({
+              where: { id: move.id },
+              data: {
+                postId,
+                sortOrder: move.sortOrder,
+                storageKey: move.destinationKey,
+              },
+            }),
+          ),
+        );
+
+        return tx.post.findUniqueOrThrow({
+          where: { id: postId },
+          include: postInclude,
+        });
       });
+
+      void Promise.allSettled(
+        mediaMoves.map((move) => this.r2.deleteObject(move.sourceKey)),
+      );
 
       return this.serializePost(post);
     } catch (error) {
+      await Promise.allSettled(
+        copiedKeys.map((key) => this.r2.deleteObject(key)),
+      );
+
       if (isUniqueConstraintError(error)) {
         const concurrentPost = await this.findByIdempotencyKey(
           userId,
@@ -269,27 +304,60 @@ export class PostsService {
   }
 
   private assertCreatePostInput(input: CreatePostDto): void {
-    if (!input.content && input.media.length === 0) {
+    if (!input.content && input.mediaIds.length === 0) {
       throw new BadRequestException("A post must contain text or media");
     }
+  }
 
-    for (const media of input.media) {
-      const isImage = media.type === PostMediaType.IMAGE;
-      const allowedMimeTypes = isImage ? IMAGE_MIME_TYPES : VIDEO_MIME_TYPES;
-      const maxBytes = isImage ? IMAGE_MAX_BYTES : VIDEO_MAX_BYTES;
-
-      if (!allowedMimeTypes.has(media.mimeType)) {
-        throw new BadRequestException(
-          `MIME type does not match ${isImage ? "image" : "video"} media`,
-        );
-      }
-
-      if (media.sizeBytes > maxBytes) {
-        throw new BadRequestException(
-          `${isImage ? "Image" : "Video"} exceeds the upload size limit`,
-        );
-      }
+  private async prepareMediaMoves(
+    userId: string,
+    postId: string,
+    mediaIds: string[],
+  ) {
+    if (mediaIds.length === 0) {
+      return [];
     }
+
+    const mediaRecords = await this.prisma.postMedia.findMany({
+      where: {
+        id: { in: mediaIds },
+        ownerId: userId,
+        postId: null,
+      },
+    });
+
+    if (mediaRecords.length !== mediaIds.length) {
+      throw new BadRequestException(
+        "One or more media items were not found or already used",
+      );
+    }
+
+    const mediaById = new Map(mediaRecords.map((item) => [item.id, item]));
+
+    return mediaIds.map((mediaId, sortOrder) => {
+      const media = mediaById.get(mediaId);
+      if (!media) {
+        throw new BadRequestException("Media item was not found");
+      }
+
+      if (media.status !== PostMediaStatus.READY) {
+        throw new ConflictException(
+          "All media must be ready before publishing",
+        );
+      }
+
+      const extension = MEDIA_MIME_EXTENSIONS[media.mimeType];
+      if (!extension) {
+        throw new BadRequestException("Media MIME type is not supported");
+      }
+
+      return {
+        id: media.id,
+        sortOrder,
+        sourceKey: media.storageKey,
+        destinationKey: `posts/${userId}/${postId}/${media.id}.${extension}`,
+      };
+    });
   }
 
   private serializePost(post: PostWithRelations) {
@@ -311,7 +379,7 @@ export class PostsService {
         width: media.width,
         height: media.height,
         durationMs: media.durationMs,
-        sortOrder: media.sortOrder,
+        sortOrder: media.sortOrder ?? 0,
         url:
           media.status === PostMediaStatus.READY
             ? this.r2.getPublicUrl(media.storageKey)

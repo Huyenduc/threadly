@@ -1,20 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
 import { useRef } from "react";
-import { createDraftPost, publishPost } from "@/api/posts";
-import type { SelectedMedia } from "@/components/MediaPicker/type";
+import { createPost } from "@/api/posts";
 import { QUERY_KEYS } from "@/constants/queryKeys";
-import { uploadPostMedia } from "@/utils/mediaUpload";
-import {
-  buildSelectedMediaPayload,
-  createClientRequestId,
-} from "@/utils/postMedia";
-import { runWithConcurrency } from "@/utils/runWithConcurrency";
-
-const MEDIA_CONCURRENCY = 2;
 
 type CreatePostVariables = {
   content: string;
-  media: SelectedMedia[];
+  mediaIds: string[];
 };
 
 export function useCreatePostMutation() {
@@ -25,40 +17,20 @@ export function useCreatePostMutation() {
   } | null>(null);
 
   return useMutation({
-    mutationFn: async ({ content, media }: CreatePostVariables) => {
-      const mediaPayload = media.map(buildSelectedMediaPayload);
-
-      // Retrying the same post reuses its request id so the server returns the existing draft.
-      const fingerprint = JSON.stringify({ content, media: mediaPayload });
+    mutationFn: async ({ content, mediaIds }: CreatePostVariables) => {
+      // Retrying the same post reuses its request id so the server returns the existing post.
+      const fingerprint = JSON.stringify({ content, mediaIds });
       const clientRequestId =
         lastAttemptRef.current?.fingerprint === fingerprint
           ? lastAttemptRef.current.clientRequestId
-          : createClientRequestId();
+          : Crypto.randomUUID();
       lastAttemptRef.current = { fingerprint, clientRequestId };
 
-      const draft = await createDraftPost({
+      return createPost({
         clientRequestId,
         content: content || undefined,
-        media: mediaPayload,
+        mediaIds,
       });
-
-      const pendingUploads = draft.media
-        .filter((postMedia) => postMedia.status !== "READY")
-        .map((postMedia) => {
-          const selected = media[postMedia.sortOrder];
-          if (!selected) {
-            throw new Error(`Missing local media at ${postMedia.sortOrder}`);
-          }
-          return { selected, postMedia };
-        });
-
-      await runWithConcurrency(
-        pendingUploads,
-        MEDIA_CONCURRENCY,
-        ({ selected, postMedia }) => uploadPostMedia(selected, postMedia),
-      );
-
-      return publishPost(draft.id);
     },
     onSuccess: () => {
       lastAttemptRef.current = null;

@@ -1,38 +1,70 @@
-import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
-import { ImagePlus, Play, X } from "lucide-react-native";
+import { ImagePlus, Play, RotateCw, X } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Avatar, AvatarSize } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
 import { NativeTextInput } from "@/components/Input/NativeTextInput";
-import {
-  MediaPickerModal,
-  type SelectedMedia,
-} from "@/components/MediaPicker/MediaPickerModal";
+import { MediaPickerModal } from "@/components/MediaPicker/MediaPickerModal";
 import { ThemeBackground } from "@/components/ThemeBackground";
 import { ThemedText } from "@/components/ThemedText";
 import { useCreatePostMutation } from "@/hooks/mutations/useCreatePostMutation";
 import { useAuth } from "@/hooks/useAuth";
+import { useTempMediaUploads } from "@/hooks/useTempMediaUploads";
 import { useTheme } from "@/hooks/useTheme";
-import { MediaValidationError } from "@/utils/postMedia";
+import { MediaValidationError } from "@/utils/postMediaValidation";
 
 export default function NewPost() {
   const { colors } = useTheme();
   const { user } = useAuth();
   const { t } = useTranslation();
-  const { mutate: createPost, isPending: isSubmitting } =
+  const { mutate: createPost, isPending: isCreatingPost } =
     useCreatePostMutation();
+  const {
+    selectedMedia,
+    syncSelectedMedia,
+    retryUpload,
+    removeMedia,
+    waitForUploads,
+    markPosted,
+  } = useTempMediaUploads();
 
   const [value, setValue] = useState("");
   const [isMediaPickerVisible, setIsMediaPickerVisible] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<SelectedMedia[]>([]);
+  const [isWaitingUploads, setIsWaitingUploads] = useState(false);
 
+  const isSubmitting = isCreatingPost || isWaitingUploads;
   const canSubmit = value.trim().length > 0 || selectedMedia.length > 0;
 
-  const handleSubmit = useCallback(() => {
+  const showSubmitError = useCallback(
+    (error: unknown) => {
+      if (error instanceof MediaValidationError) {
+        const errorKeyByCode = {
+          UNSUPPORTED_FILE_TYPE: "newPost.unsupportedFileType",
+          IMAGE_TOO_LARGE: "newPost.imageTooLarge",
+          VIDEO_TOO_LARGE: "newPost.videoTooLarge",
+          UNREADABLE_FILE: "newPost.postError",
+        } as const;
+        Alert.alert(t("newPost.title"), t(errorKeyByCode[error.code]));
+        return;
+      }
+
+      Alert.alert(t("newPost.postError"));
+    },
+    [t],
+  );
+
+  const handleSubmit = useCallback(async () => {
     if (isSubmitting) {
       return;
     }
@@ -42,27 +74,38 @@ export default function NewPost() {
       return;
     }
 
-    createPost(
-      { content: value.trim(), media: selectedMedia },
-      {
-        onSuccess: () => router.back(),
-        onError: (error) => {
-          if (error instanceof MediaValidationError) {
-            const errorKeyByCode = {
-              UNSUPPORTED_FILE_TYPE: "newPost.unsupportedFileType",
-              IMAGE_TOO_LARGE: "newPost.imageTooLarge",
-              VIDEO_TOO_LARGE: "newPost.videoTooLarge",
-              UNREADABLE_FILE: "newPost.postError",
-            } as const;
-            Alert.alert(t("newPost.title"), t(errorKeyByCode[error.code]));
-            return;
-          }
+    setIsWaitingUploads(true);
+    let mediaIds: string[];
 
-          Alert.alert(t("newPost.postError"));
+    try {
+      mediaIds = await waitForUploads();
+    } catch (error) {
+      showSubmitError(error);
+      return;
+    } finally {
+      setIsWaitingUploads(false);
+    }
+
+    createPost(
+      { content: value.trim(), mediaIds },
+      {
+        onSuccess: () => {
+          markPosted();
+          router.back();
         },
+        onError: showSubmitError,
       },
     );
-  }, [canSubmit, createPost, isSubmitting, selectedMedia, t, value]);
+  }, [
+    canSubmit,
+    createPost,
+    isSubmitting,
+    markPosted,
+    showSubmitError,
+    t,
+    value,
+    waitForUploads,
+  ]);
 
   const screenOptions = useMemo(
     () => ({
@@ -156,53 +199,86 @@ export default function NewPost() {
                     contentContainerStyle={styles.selectedMediaList}
                     showsHorizontalScrollIndicator={false}
                   >
-                    {selectedMedia.map((media) => (
-                      <View
-                        key={media.id}
-                        style={[
-                          styles.selectedMediaItem,
-                          { backgroundColor: colors.surface },
-                        ]}
-                      >
-                        <Image
-                          source={{ uri: media.uri }}
-                          contentFit="cover"
-                          style={styles.selectedMediaImage}
-                        />
-                        {media.mediaType === "video" ? (
-                          <View
+                    {selectedMedia.map((media) => {
+                      const isUploading = media.status === "uploading";
+                      const hasUploadError = media.status === "error";
+
+                      return (
+                        <View
+                          key={media.id}
+                          style={[
+                            styles.selectedMediaItem,
+                            { backgroundColor: colors.surface },
+                          ]}
+                        >
+                          <Image
+                            source={{ uri: media.uri }}
+                            style={styles.selectedMediaImage}
+                          />
+                          {isUploading ? (
+                            <View style={styles.uploadStatusOverlay}>
+                              <View
+                                style={[
+                                  styles.uploadStatusBadge,
+                                  { backgroundColor: colors.background },
+                                ]}
+                              >
+                                <ActivityIndicator
+                                  color={colors.icon}
+                                  size="small"
+                                />
+                              </View>
+                            </View>
+                          ) : null}
+                          {hasUploadError ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={t("newPost.tryAgain")}
+                              disabled={isSubmitting}
+                              onPress={() => retryUpload(media)}
+                              style={styles.uploadStatusOverlay}
+                            >
+                              <View
+                                style={[
+                                  styles.uploadStatusBadge,
+                                  { backgroundColor: colors.background },
+                                ]}
+                              >
+                                <RotateCw color={colors.icon} size={18} />
+                              </View>
+                            </Pressable>
+                          ) : null}
+                          {media.mediaType === "video" ? (
+                            <View
+                              style={[
+                                styles.selectedVideoIcon,
+                                { backgroundColor: colors.background },
+                              ]}
+                            >
+                              <Play
+                                color={colors.icon}
+                                fill={colors.icon}
+                                size={15}
+                              />
+                            </View>
+                          ) : null}
+                          <IconButton
+                            Icon={X}
+                            color={colors.icon}
+                            size={14}
+                            strokeWidth={3}
+                            accessibilityLabel={t("newPost.removeMedia")}
+                            disabled={isSubmitting}
+                            hitSlop={6}
+                            onPress={() => removeMedia(media.id)}
                             style={[
-                              styles.selectedVideoIcon,
+                              styles.removeMediaButton,
                               { backgroundColor: colors.background },
                             ]}
-                          >
-                            <Play
-                              color={colors.icon}
-                              fill={colors.icon}
-                              size={15}
-                            />
-                          </View>
-                        ) : null}
-                        <IconButton
-                          Icon={X}
-                          color={colors.icon}
-                          size={14}
-                          strokeWidth={3}
-                          accessibilityLabel={t("newPost.removeMedia")}
-                          disabled={isSubmitting}
-                          hitSlop={6}
-                          onPress={() =>
-                            setSelectedMedia((mediaItems) =>
-                              mediaItems.filter((item) => item.id !== media.id),
-                            )
-                          }
-                          style={[
-                            styles.removeMediaButton,
-                            { backgroundColor: colors.background },
-                          ]}
-                        />
-                      </View>
-                    ))}
+                          />
+                        </View>
+                      );
+                    })}
                   </ScrollView>
                 ) : null}
               </View>
@@ -214,8 +290,8 @@ export default function NewPost() {
         initialSelection={selectedMedia}
         onClose={() => setIsMediaPickerVisible(false)}
         onDone={(media) => {
-          setSelectedMedia(media);
           setIsMediaPickerVisible(false);
+          syncSelectedMedia(media);
         }}
         visible={isMediaPickerVisible && !isSubmitting}
       />
@@ -291,6 +367,20 @@ const styles = StyleSheet.create({
   selectedMediaImage: {
     width: "100%",
     height: "100%",
+  },
+  uploadStatusOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
+  },
+  uploadStatusBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.9,
   },
   selectedVideoIcon: {
     position: "absolute",

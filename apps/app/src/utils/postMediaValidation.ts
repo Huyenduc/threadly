@@ -1,5 +1,5 @@
-import * as Crypto from "expo-crypto";
 import { File } from "expo-file-system";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import type { SelectedMedia } from "@/components/MediaPicker/type";
 import type { CreatePostMediaInput, PostMediaType } from "@/types/posts";
 
@@ -24,10 +24,55 @@ export class MediaValidationError extends Error {
   }
 }
 
+const HEIF_MIME_TYPES = new Set(["image/heic", "image/heif"]);
+
 const SUPPORTED_MIME_TYPES: Record<MediaKind, ReadonlySet<string>> = {
   image: new Set(["image/jpeg", "image/png", "image/webp"]),
   video: new Set(["video/mp4", "video/quicktime"]),
 };
+
+function needsJpegConversion(media: SelectedMedia): boolean {
+  if (media.mediaType !== "image") {
+    return false;
+  }
+
+  const mimeType = new File(media.uri).type;
+  if (HEIF_MIME_TYPES.has(mimeType)) {
+    return true;
+  }
+
+  return !mimeType && /\.(heic|heif)$/i.test(media.filename);
+}
+
+function replaceExtensionWithJpg(filename: string): string {
+  const next = filename.replace(/\.[^.]+$/, ".jpg");
+  return next === filename ? `${filename}.jpg` : next;
+}
+
+/** Converts iOS HEIC/HEIF photos to JPEG so they match backend-supported formats and render cross-platform. */
+export async function normalizeSelectedMedia(
+  media: SelectedMedia,
+): Promise<SelectedMedia> {
+  if (!needsJpegConversion(media)) {
+    return media;
+  }
+
+  const rendered = await ImageManipulator.manipulate(media.uri).renderAsync();
+  const result = await rendered.saveAsync({
+    compress: 0.9,
+    format: SaveFormat.JPEG,
+  });
+  const convertedFile = new File(result.uri);
+
+  return {
+    ...media,
+    uri: result.uri,
+    filename: replaceExtensionWithJpg(media.filename),
+    width: result.width,
+    height: result.height,
+    fileSize: convertedFile.size > 0 ? convertedFile.size : undefined,
+  };
+}
 
 export function toPostMediaType(kind: MediaKind): PostMediaType {
   switch (kind) {
@@ -35,19 +80,6 @@ export function toPostMediaType(kind: MediaKind): PostMediaType {
       return "IMAGE";
     case "video":
       return "VIDEO";
-  }
-}
-
-export function createClientRequestId(): string {
-  return Crypto.randomUUID();
-}
-
-export function getFileSize(uri: string): number | null {
-  try {
-    const file = new File(uri);
-    return file.size > 0 ? file.size : null;
-  } catch {
-    return null;
   }
 }
 
@@ -64,8 +96,7 @@ export function buildSelectedMediaPayload(
     );
   }
 
-  const sizeBytes =
-    media.fileSize && media.fileSize > 0 ? media.fileSize : file.size;
+  const sizeBytes = file.size > 0 ? file.size : media.fileSize;
 
   if (!sizeBytes || !Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) {
     throw new MediaValidationError(
@@ -85,11 +116,11 @@ export function buildSelectedMediaPayload(
 
   return {
     type: toPostMediaType(media.mediaType),
-    originalFilename: media.filename || undefined,
+    originalFilename: media.filename ?? undefined,
     mimeType,
     sizeBytes,
-    width: media.width > 0 ? media.width : undefined,
-    height: media.height > 0 ? media.height : undefined,
+    width: media.width ?? undefined,
+    height: media.height ?? undefined,
     durationMs:
       media.mediaType === "video" &&
       media.duration !== null &&

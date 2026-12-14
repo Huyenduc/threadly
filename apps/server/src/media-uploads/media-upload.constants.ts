@@ -11,3 +11,11 @@ export const IMAGE_MIME_TYPES = new Set([
 ]);
 
 export const VIDEO_MIME_TYPES = new Set(["video/mp4", "video/quicktime"]);
+
+export const MEDIA_MIME_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+};

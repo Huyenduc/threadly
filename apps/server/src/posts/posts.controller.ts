@@ -31,7 +31,7 @@ export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Post()
-  @ApiOperation({ summary: "Create a draft post and its media records" })
+  @ApiOperation({ summary: "Create and publish a post with uploaded media" })
   @ApiCreatedResponse({ type: PostResponseDto })
   create(
     @CurrentAppUser() user: CurrentAppUserValue,

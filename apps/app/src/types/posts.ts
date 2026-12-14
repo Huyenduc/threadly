@@ -20,7 +20,7 @@ export type CreatePostInput = {
   clientRequestId: string;
   content?: string;
   visibility?: PostVisibility;
-  media: CreatePostMediaInput[];
+  mediaIds: string[];
 };
 
 export type PostMediaResponse = PostMediaBase & {
@@ -47,6 +47,11 @@ export type PostResponse = {
   createdAt: string;
   author: PostAuthor;
   media: PostMediaResponse[];
+};
+
+export type PostFeedResponse = {
+  items: PostResponse[];
+  nextCursor: string | null;
 };
 
 export type PresignedUploadTarget = {

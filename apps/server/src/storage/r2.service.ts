@@ -1,6 +1,7 @@
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
+  CopyObjectCommand,
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
@@ -82,6 +83,21 @@ export class R2Service {
   async deleteObject(key: string): Promise<void> {
     await this.client.send(
       new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
+    );
+  }
+
+  async copyObject(sourceKey: string, destinationKey: string): Promise<void> {
+    const encodedSourceKey = sourceKey
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+
+    await this.client.send(
+      new CopyObjectCommand({
+        Bucket: this.config.bucket,
+        CopySource: `${this.config.bucket}/${encodedSourceKey}`,
+        Key: destinationKey,
+      }),
     );
   }
 

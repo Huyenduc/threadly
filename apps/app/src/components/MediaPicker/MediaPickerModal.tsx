@@ -35,7 +35,7 @@ type AlbumOption = {
   title: string;
 };
 
-type ActiveSheet = "manage" | "album" | null;
+type SheetKind = "manage" | "album";
 
 function mapMetadataAssets(
   metadataList: MediaLibrary.AssetMetadata[],
@@ -147,7 +147,8 @@ export function MediaPickerModal({
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isResolvingSelection, setIsResolvingSelection] = useState(false);
   const [hasLoadError, setHasLoadError] = useState(false);
-  const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
+  const [sheetKind, setSheetKind] = useState<SheetKind>("album");
+  const [isSheetVisible, setIsSheetVisible] = useState(false);
   const [albumOptions, setAlbumOptions] = useState<AlbumOption[]>([]);
   const [selectedAlbum, setSelectedAlbum] = useState<AlbumOption | null>(null);
 
@@ -300,7 +301,7 @@ export function MediaPickerModal({
       selectedAlbumRef.current = null;
       setSelectedAlbum(null);
       setAlbumOptions([]);
-      setActiveSheet(null);
+      setIsSheetVisible(false);
       setIsLoading(false);
       setIsLoadingMore(false);
       setIsResolvingSelection(false);
@@ -385,8 +386,17 @@ export function MediaPickerModal({
     setSelectedMedia(nextSelection);
   }, []);
 
+  const openSheet = useCallback((kind: SheetKind) => {
+    setSheetKind(kind);
+    setIsSheetVisible(true);
+  }, []);
+
+  const closeSheet = useCallback(() => {
+    setIsSheetVisible(false);
+  }, []);
+
   const manageLimitedAccess = useCallback(async () => {
-    setActiveSheet(null);
+    closeSheet();
 
     try {
       await MediaLibrary.presentPermissionsPicker(["photo", "video"]);
@@ -394,25 +404,25 @@ export function MediaPickerModal({
     } catch {
       setHasLoadError(true);
     }
-  }, [loadAssets]);
+  }, [closeSheet, loadAssets]);
 
   const openAppSettings = useCallback(() => {
-    setActiveSheet(null);
+    closeSheet();
     shouldRefreshOnActiveRef.current = true;
     void Linking.openSettings().catch(() => {
       shouldRefreshOnActiveRef.current = false;
     });
-  }, []);
+  }, [closeSheet]);
 
   const selectAlbum = useCallback(
     (nextAlbum: AlbumOption | null) => {
       selectedAlbumRef.current = nextAlbum?.album ?? null;
       setSelectedAlbum(nextAlbum);
       setAssets([]);
-      setActiveSheet(null);
+      closeSheet();
       void loadAssets();
     },
-    [loadAssets],
+    [closeSheet, loadAssets],
   );
 
   const handleDone = useCallback(async () => {
@@ -482,7 +492,7 @@ export function MediaPickerModal({
   return (
     <Modal
       animationType="slide"
-      onRequestClose={() => (activeSheet ? setActiveSheet(null) : onClose())}
+      onRequestClose={() => (isSheetVisible ? closeSheet() : onClose())}
       presentationStyle="fullScreen"
       statusBarTranslucent
       visible={visible}
@@ -504,7 +514,7 @@ export function MediaPickerModal({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={selectedAlbumTitle}
-              onPress={() => setActiveSheet("album")}
+              onPress={() => openSheet("album")}
               style={({ pressed }) => [
                 styles.albumSelector,
                 { opacity: pressed ? 0.6 : 1 },
@@ -541,7 +551,7 @@ export function MediaPickerModal({
               <Button
                 title={t("newPost.manageMediaAccess")}
                 variant="text"
-                onPress={() => setActiveSheet("manage")}
+                onPress={() => openSheet("manage")}
               />
             </View>
           )}
@@ -608,10 +618,10 @@ export function MediaPickerModal({
           />
 
           <ActionSheet
-            visible={activeSheet !== null}
-            onClose={() => setActiveSheet(null)}
+            visible={isSheetVisible}
+            onClose={closeSheet}
             actions={
-              activeSheet === "manage" ? manageMenuActions : albumMenuActions
+              sheetKind === "manage" ? manageMenuActions : albumMenuActions
             }
           />
         </SafeAreaView>

@@ -34,6 +34,7 @@ model User {
   profile  UserProfile?
   settings UserSetting?
   posts    Post[]
+  media    PostMedia[]
 
   @@index([email])
   @@map("users")
@@ -138,7 +139,8 @@ model Post {
 
 model PostMedia {
   id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  postId           String          @map("post_id") @db.Uuid
+  postId           String?         @map("post_id") @db.Uuid
+  ownerId          String          @map("owner_id") @db.Uuid
   type             PostMediaType
   status           PostMediaStatus @default(PENDING)
   storageKey       String          @unique @map("storage_key")
@@ -149,15 +151,17 @@ model PostMedia {
   width            Int?
   height           Int?
   durationMs       Int?            @map("duration_ms")
-  sortOrder        Int             @map("sort_order")
+  sortOrder        Int?            @map("sort_order")
   createdAt        DateTime        @default(now()) @map("created_at")
   updatedAt        DateTime        @updatedAt @map("updated_at")
 
-  post   Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post   Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  owner  User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   upload MediaUpload?
 
   @@unique([postId, sortOrder])
   @@index([postId, status])
+  @@index([ownerId, postId, status])
   @@map("post_media")
 }
 

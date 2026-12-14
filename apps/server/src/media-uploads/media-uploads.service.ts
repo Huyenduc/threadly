@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -19,9 +20,11 @@ import {
   R2Service,
   type UploadedPart,
 } from "../storage/r2.service";
+import type { InitiateMediaUploadDto } from "./dto/initiate-media-upload.dto";
 import {
   IMAGE_MAX_BYTES,
   IMAGE_MIME_TYPES,
+  MEDIA_MIME_EXTENSIONS,
   MULTIPART_PART_SIZE_BYTES,
   MULTIPART_SESSION_LIFETIME_MS,
   SINGLE_UPLOAD_MAX_BYTES,
@@ -31,7 +34,7 @@ import {
 
 type OwnedMedia = {
   id: string;
-  postId: string;
+  postId: string | null;
   type: PostMediaType;
   status: PostMediaStatus;
   storageKey: string;
@@ -50,7 +53,7 @@ type OwnedMedia = {
     authorId: string;
     status: PostStatus;
     deletedAt: Date | null;
-  };
+  } | null;
 };
 
 type OwnedUpload = {
@@ -72,7 +75,7 @@ type OwnedUpload = {
       authorId: string;
       status: PostStatus;
       deletedAt: Date | null;
-    };
+    } | null;
   };
 };
 
@@ -83,8 +86,46 @@ export class MediaUploadsService {
     private readonly r2: R2Service,
   ) {}
 
+  async initiateStandalone(userId: string, input: InitiateMediaUploadDto) {
+    const sizeBytes = BigInt(input.sizeBytes);
+    this.assertMediaPayloadValid(input.type, input.mimeType, sizeBytes);
+
+    const mediaId = randomUUID();
+    const extension = MEDIA_MIME_EXTENSIONS[input.mimeType];
+    if (!extension) {
+      throw new BadRequestException("Media MIME type is not supported");
+    }
+
+    const media = await this.prisma.postMedia.create({
+      data: {
+        id: mediaId,
+        ownerId: userId,
+        type: input.type,
+        storageKey: `temp/${userId}/${mediaId}.${extension}`,
+        originalFilename: input.originalFilename,
+        mimeType: input.mimeType,
+        sizeBytes,
+        width: input.width,
+        height: input.height,
+        durationMs: input.durationMs,
+      },
+      include: {
+        upload: true,
+        post: {
+          select: { authorId: true, status: true, deletedAt: true },
+        },
+      },
+    });
+
+    return this.initiateForMedia(media);
+  }
+
   async initiate(userId: string, mediaId: string) {
     const media = await this.getOwnedMedia(userId, mediaId);
+    return this.initiateForMedia(media);
+  }
+
+  private initiateForMedia(media: OwnedMedia) {
     this.assertMediaCanUpload(media);
 
     const uploadType =
@@ -246,6 +287,75 @@ export class MediaUploadsService {
     return { uploadId: upload.id, status: MediaUploadStatus.ABORTED };
   }
 
+  async removeTempMedia(userId: string, mediaId: string): Promise<void> {
+    const media = await this.prisma.postMedia.findFirst({
+      where: { id: mediaId, ownerId: userId },
+      include: { upload: true },
+    });
+
+    if (!media) {
+      throw new NotFoundException("Post media was not found");
+    }
+
+    if (media.postId !== null) {
+      throw new ConflictException("Media is already attached to a post");
+    }
+
+    await this.cleanupR2Media(media);
+    await this.prisma.postMedia.delete({ where: { id: media.id } });
+  }
+
+  async removeTempMediaBatch(
+    userId: string,
+    mediaIds: string[],
+  ): Promise<void> {
+    const mediaList = await this.prisma.postMedia.findMany({
+      where: {
+        id: { in: mediaIds },
+        ownerId: userId,
+        postId: null,
+      },
+      include: { upload: true },
+    });
+
+    if (mediaList.length === 0) {
+      return;
+    }
+
+    await Promise.all(mediaList.map((media) => this.cleanupR2Media(media)));
+
+    await this.prisma.postMedia.deleteMany({
+      where: {
+        id: { in: mediaList.map((media) => media.id) },
+        ownerId: userId,
+        postId: null,
+      },
+    });
+  }
+
+  private async cleanupR2Media(media: {
+    storageKey: string;
+    upload: {
+      type: MediaUploadType;
+      r2UploadId: string | null;
+      status: MediaUploadStatus;
+    } | null;
+  }): Promise<void> {
+    if (
+      media.upload?.type === MediaUploadType.MULTIPART &&
+      media.upload.r2UploadId &&
+      media.upload.status !== MediaUploadStatus.COMPLETED &&
+      media.upload.status !== MediaUploadStatus.ABORTED
+    ) {
+      await this.r2
+        .abortMultipartUpload(media.storageKey, media.upload.r2UploadId)
+        .catch(() => undefined);
+      return;
+    }
+
+    await this.r2.deleteObject(media.storageKey).catch(() => undefined);
+  }
+
   private async initiateSingleUpload(media: OwnedMedia) {
     if (
       media.upload?.type === MediaUploadType.MULTIPART &&
@@ -282,10 +392,14 @@ export class MediaUploadsService {
         where: { id: media.id },
         data: { status: PostMediaStatus.UPLOADING, etag: null },
       }),
-      this.prisma.post.update({
-        where: { id: media.postId },
-        data: { status: PostStatus.PROCESSING },
-      }),
+      ...(media.postId
+        ? [
+            this.prisma.post.update({
+              where: { id: media.postId },
+              data: { status: PostStatus.PROCESSING },
+            }),
+          ]
+        : []),
     ]);
 
     return {
@@ -360,10 +474,14 @@ export class MediaUploadsService {
           where: { id: media.id },
           data: { status: PostMediaStatus.UPLOADING, etag: null },
         }),
-        this.prisma.post.update({
-          where: { id: media.postId },
-          data: { status: PostStatus.PROCESSING },
-        }),
+        ...(media.postId
+          ? [
+              this.prisma.post.update({
+                where: { id: media.postId },
+                data: { status: PostStatus.PROCESSING },
+              }),
+            ]
+          : []),
       ]);
 
       return {
@@ -474,32 +592,41 @@ export class MediaUploadsService {
   }
 
   private assertMediaCanUpload(media: OwnedMedia): void {
-    if (media.post.deletedAt) {
+    if (media.post?.deletedAt) {
       throw new NotFoundException("Post media was not found");
     }
 
     if (
+      media.post &&
       media.post.status !== PostStatus.DRAFT &&
       media.post.status !== PostStatus.PROCESSING
     ) {
       throw new ConflictException("Media cannot be changed after publication");
     }
 
-    if (media.sizeBytes <= 0n) {
+    this.assertMediaPayloadValid(media.type, media.mimeType, media.sizeBytes);
+  }
+
+  private assertMediaPayloadValid(
+    type: PostMediaType,
+    mimeType: string,
+    sizeBytes: bigint,
+  ): void {
+    if (sizeBytes <= 0n) {
       throw new BadRequestException(
         "Media file size must be greater than zero",
       );
     }
 
-    const isImage = media.type === PostMediaType.IMAGE;
+    const isImage = type === PostMediaType.IMAGE;
     const allowedMimeTypes = isImage ? IMAGE_MIME_TYPES : VIDEO_MIME_TYPES;
     const maxBytes = isImage ? IMAGE_MAX_BYTES : VIDEO_MAX_BYTES;
 
-    if (!allowedMimeTypes.has(media.mimeType)) {
+    if (!allowedMimeTypes.has(mimeType)) {
       throw new BadRequestException("Media MIME type is not supported");
     }
 
-    if (media.sizeBytes > BigInt(maxBytes)) {
+    if (sizeBytes > BigInt(maxBytes)) {
       throw new BadRequestException(
         `${isImage ? "Image" : "Video"} exceeds the upload size limit`,
       );
@@ -520,6 +647,7 @@ export class MediaUploadsService {
     }
 
     if (
+      upload.media.post &&
       upload.media.post.status !== PostStatus.DRAFT &&
       upload.media.post.status !== PostStatus.PROCESSING
     ) {
@@ -553,7 +681,8 @@ export class MediaUploadsService {
     const media = await this.prisma.postMedia.findFirst({
       where: {
         id: mediaId,
-        post: { authorId: userId, deletedAt: null },
+        ownerId: userId,
+        OR: [{ postId: null }, { post: { deletedAt: null } }],
       },
       include: {
         upload: true,
@@ -577,7 +706,10 @@ export class MediaUploadsService {
     const upload = await this.prisma.mediaUpload.findFirst({
       where: {
         id: uploadId,
-        media: { post: { authorId: userId, deletedAt: null } },
+        media: {
+          ownerId: userId,
+          OR: [{ postId: null }, { post: { deletedAt: null } }],
+        },
       },
       include: {
         media: {

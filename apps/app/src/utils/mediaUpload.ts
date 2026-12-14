@@ -7,11 +7,8 @@ import {
   listUploadedParts,
 } from "@/api/posts";
 import type { SelectedMedia } from "@/components/MediaPicker/type";
-import type {
-  InitiateMultipartUploadResponse,
-  PostMediaResponse,
-} from "@/types/posts";
-import { getFileSize } from "@/utils/postMedia";
+import type { InitiateMultipartUploadResponse } from "@/types/posts";
+import { buildSelectedMediaPayload } from "@/utils/postMediaValidation";
 import { runWithConcurrency } from "@/utils/runWithConcurrency";
 
 const PART_CONCURRENCY = 3;
@@ -24,13 +21,22 @@ type FilePart = {
   end: number;
 };
 
-export async function uploadPostMedia(
-  media: SelectedMedia,
-  postMedia: PostMediaResponse,
-): Promise<void> {
-  assertFileMatchesExpectedSize(media.uri, postMedia.sizeBytes);
+type UploadSelectedMediaOptions = {
+  signal?: AbortSignal;
+  onInitiated?: (mediaId: string) => void;
+};
 
-  const upload = await initiateMediaUpload(postMedia.id);
+export async function uploadSelectedMedia(
+  media: SelectedMedia,
+  options?: UploadSelectedMediaOptions,
+): Promise<string> {
+  const payload = buildSelectedMediaPayload(media);
+  assertFileMatchesExpectedSize(media.uri, payload.sizeBytes);
+  throwIfAborted(options?.signal);
+
+  const upload = await initiateMediaUpload(payload);
+  options?.onInitiated?.(upload.mediaId);
+  throwIfAborted(options?.signal);
 
   if (upload.type === "SINGLE") {
     await withRetry(() =>
@@ -38,14 +44,27 @@ export async function uploadPostMedia(
         media.uri,
         upload.uploadUrl,
         upload.requiredHeaders,
-        postMedia.mimeType,
+        payload.mimeType,
       ),
     );
   } else {
-    await uploadMultipart(media.uri, postMedia.sizeBytes, upload);
+    await uploadMultipart(
+      media.uri,
+      payload.sizeBytes,
+      upload,
+      options?.signal,
+    );
   }
 
+  throwIfAborted(options?.signal);
   await completeMediaUpload(upload.uploadId);
+  return upload.mediaId;
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw new Error("Media upload aborted");
+  }
 }
 
 function assertFileMatchesExpectedSize(
@@ -58,6 +77,15 @@ function assertFileMatchesExpectedSize(
   }
   if (actualSize !== expectedSizeBytes) {
     throw new Error("The selected media file changed before upload");
+  }
+}
+
+function getFileSize(uri: string): number | null {
+  try {
+    const file = new File(uri);
+    return file.size > 0 ? file.size : null;
+  } catch {
+    return null;
   }
 }
 
@@ -88,6 +116,7 @@ async function uploadMultipart(
   uri: string,
   sizeBytes: number,
   upload: InitiateMultipartUploadResponse,
+  signal?: AbortSignal,
 ): Promise<void> {
   const pendingParts = await getPendingParts(upload, sizeBytes);
   if (pendingParts.length === 0) {
@@ -97,11 +126,13 @@ async function uploadMultipart(
   const source = await prepareSource(uri, upload.uploadId);
 
   try {
-    await runWithConcurrency(pendingParts, PART_CONCURRENCY, (part) =>
-      withRetry((attempt) =>
-        uploadPart(source.path, upload.uploadId, part, attempt),
-      ),
-    );
+    await runWithConcurrency(pendingParts, PART_CONCURRENCY, (part) => {
+      throwIfAborted(signal);
+      return withRetry((attempt) => {
+        throwIfAborted(signal);
+        return uploadPart(source.path, upload.uploadId, part, attempt);
+      });
+    });
   } finally {
     await source.cleanup().catch(() => undefined);
   }
