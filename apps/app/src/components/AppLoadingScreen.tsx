@@ -47,7 +47,7 @@ export function AppLoadingScreen({
         source={splashAnimations[theme]}
         style={styles.animation}
       />
-      <StatusBar style={theme} />
+      <StatusBar style={isDark ? "light" : "dark"} />
     </View>
   );
 }

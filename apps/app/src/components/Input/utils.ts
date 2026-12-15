@@ -5,7 +5,6 @@ type InputColors = {
   disabledBackground: string;
   disabledBorder: string;
   error: string;
-  primary: string;
   textGray: string;
 };
 

@@ -46,6 +46,23 @@
       "expo-secure-store",
       "expo-localization",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Threadly to choose photos and videos for your posts.",
+          "cameraPermission": "Allow Threadly to take photos for your posts.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Threadly to show photos and videos in your gallery.",
+          "savePhotosPermission": false,
+          "granularPermissions": ["photo", "video"],
+          "preventAutomaticLimitedAccessAlert": true
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "ios": {
@@ -68,7 +85,8 @@
         }
       ],
       "expo-image",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

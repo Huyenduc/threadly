@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 
 type Props = {
@@ -13,9 +14,9 @@ export const Separator = ({ text, paddingHorizontal = 0 }: Props) => {
     return (
       <View style={[styles.container, { paddingHorizontal }]}>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
-        <Text style={[styles.separatorText, { color: colors.textGray }]}>
+        <ThemedText color="textGray" style={styles.separatorText}>
           {text}
-        </Text>
+        </ThemedText>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
       </View>
     );

@@ -3,15 +3,15 @@ import {
   ActivityIndicator,
   Pressable,
   type StyleProp,
-  Text,
   type ViewStyle,
 } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  variant?: "fill" | "outline";
+  variant?: "fill" | "outline" | "text";
   size?: "xsmall" | "small" | "medium" | "large";
   width?: "full" | "hug";
   loading?: boolean;
@@ -24,12 +24,13 @@ export const Button: FC<ButtonProps> = ({
   onPress,
   variant = "fill",
   size = "medium",
-  width = "full",
+  width,
   loading = false,
   disabled = false,
   style,
 }) => {
   const { colors } = useTheme();
+  const resolvedWidth = width ?? (variant === "text" ? "hug" : "full");
 
   return (
     <Pressable
@@ -42,11 +43,11 @@ export const Button: FC<ButtonProps> = ({
           justifyContent: "center",
           alignItems: "center",
           borderWidth: variant === "outline" ? 1 : undefined,
-          paddingHorizontal: 8,
+          paddingHorizontal: 10,
           borderRadius: 8,
 
-          ...(width === "full" && { width: "100%" }),
-          ...(width === "hug" && { width: "auto" }),
+          ...(resolvedWidth === "full" && { width: "100%" }),
+          ...(resolvedWidth === "hug" && { width: "auto" }),
 
           ...(size === "xsmall" && { height: 30 }),
           ...(size === "small" && { height: 35 }),
@@ -72,23 +73,18 @@ export const Button: FC<ButtonProps> = ({
           color={variant === "fill" ? colors.onPrimary : colors.text}
         />
       ) : (
-        <Text
+        <ThemedText
+          color={variant === "fill" ? "onPrimary" : "text"}
           numberOfLines={1}
           style={{
             fontWeight: "bold",
             ...(size === "xsmall" && { fontSize: 12 }),
             ...(size === "small" && { fontSize: 14 }),
-            ...(size === "medium" && { fontSize: 16 }),
-            ...(size === "large" && { fontSize: 16 }),
-            ...(variant === "fill" && { color: colors.onPrimary }),
-            ...(variant === "outline" && {
-              color: colors.text,
-            }),
             opacity: disabled ? 0.5 : 1,
           }}
         >
           {title}
-        </Text>
+        </ThemedText>
       )}
     </Pressable>
   );

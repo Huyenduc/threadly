@@ -5,5 +5,6 @@ const ScreenWidth = Screen.width;
 const ScreenHeight = Screen.height;
 const isIOS = Platform.OS === "ios";
 const isAndroid = Platform.OS === "android";
+const isWeb = Platform.OS === "web";
 
-export { isAndroid, isIOS, Screen, ScreenHeight, ScreenWidth };
+export { isAndroid, isIOS, isWeb, Screen, ScreenHeight, ScreenWidth };

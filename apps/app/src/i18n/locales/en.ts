@@ -5,6 +5,7 @@ const en = {
     ok: "OK",
     cancel: "Cancel",
     save: "Save",
+    openSettings: "Open settings",
   },
 
   auth: {
@@ -61,6 +62,35 @@ const en = {
   newPost: {
     title: "New Post",
     prompt: "Create a new post...",
+    placeholder: "What's new?",
+    post: "Post",
+    posting: "Posting...",
+    emptyPost: "Add text or select media before posting.",
+    postError: "Couldn't create this post. Please try again.",
+    unsupportedFileType:
+      "Unsupported file format. Only JPG, PNG, WEBP, MP4, and MOV are supported.",
+    imageTooLarge: "Each photo must be 10 MB or smaller.",
+    videoTooLarge: "Each video must be 200 MB or smaller.",
+    selectImage: "Choose photos or videos",
+    photoPermissionTitle: "Media access required",
+    photoPermissionMessage: "Allow media access to choose photos or videos.",
+    galleryTitle: "Gallery",
+    recents: "Recents",
+    galleryDone: "Done",
+    limitedMediaAccess:
+      "Threadly can only see the photos and videos you've selected.",
+    manageMediaAccess: "Manage",
+    selectMorePhotos: "Select more photos",
+    changeMediaSettings: "Change settings",
+    openCamera: "Open camera",
+    cameraPermissionTitle: "Camera access required",
+    cameraPermissionMessage:
+      "Please allow camera access in Settings to take photos.",
+    openSettings: "Open settings",
+    mediaLoadError: "Couldn't load your photos and videos.",
+    tryAgain: "Try again",
+    noMedia: "No photos or videos found.",
+    removeMedia: "Remove media",
   },
 
   activity: {
@@ -90,6 +120,13 @@ const en = {
   drawer: {
     overview: "Overview",
     user: "User",
+    feeds: "Feeds",
+    yourAlgo: "Your algo",
+    forYou: "For you",
+    following: "Following",
+    disappearingPosts: "Ghost posts",
+    liked: "Liked",
+    saved: "Saved",
   },
 
   notFound: {

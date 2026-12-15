@@ -10,6 +10,7 @@ import {
   ThemeProvider,
 } from "expo-router/react-navigation";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -42,6 +43,7 @@ export default function RootLayout() {
         <AuthProvider areFontsReady={areFontsLoaded}>
           <TabBarProvider>
             <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+              <StatusBar style={isDark ? "light" : "dark"} />
               <RootLayoutNav />
               <SnackbarHost />
             </ThemeProvider>
@@ -65,7 +67,7 @@ function RootLayoutNav() {
     <Stack>
       <Stack.Protected guard={isSignedIn && hasCompletedOnboarding}>
         <Stack.Screen
-          name="(tabs)"
+          name="(drawer)"
           options={{ headerShown: false, animation: "fade" }}
         />
         <Stack.Screen

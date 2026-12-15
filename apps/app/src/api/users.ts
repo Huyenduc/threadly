@@ -1,15 +1,9 @@
-import type { User } from "@/api/auth";
 import { apiClient } from "@/libs/axios";
-
-export type UsernameAvailability = {
-  username: string;
-  available: boolean;
-};
-
-export type CompleteOnboardingInput = {
-  username: string;
-  birthday: string;
-};
+import type { User } from "@/types/auth";
+import type {
+  CompleteOnboardingInput,
+  UsernameAvailability,
+} from "@/types/users";
 
 export async function checkUsernameAvailability(username: string) {
   const response = await apiClient.get<UsernameAvailability>(

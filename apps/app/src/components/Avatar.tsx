@@ -7,8 +7,8 @@ import { useTheme } from "@/hooks/useTheme";
 
 export enum AvatarSize {
   Small = 25,
-  Medium = 35,
-  Large = 50,
+  Medium = 45,
+  Large = 55,
   ExtraLarge = 80,
 }
 

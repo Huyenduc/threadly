@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 import { Button } from "@/components/Button";
@@ -12,10 +12,11 @@ import { IconButton } from "@/components/IconButton";
 import { Input } from "@/components/Input";
 import { Spacer } from "@/components/Spacer";
 import { ThemeBackground } from "@/components/ThemeBackground";
+import { ThemedText } from "@/components/ThemedText";
 import { useUsernameAvailabilityQuery } from "@/hooks/queries/useUsernameAvailabilityQuery";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
-import { type ThemeColors, useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useTheme";
 import { getEmailUsername } from "@/utils/getEmailUsername";
 
 const MAX_USERNAME_LENGTH = 20;
@@ -26,11 +27,6 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { signOut, user } = useAuth();
-
-  const styles = useMemo(
-    () => createStyles(colors, insets.top),
-    [colors, insets.top],
-  );
 
   const usernameSchema = z.object({
     username: z
@@ -94,12 +90,17 @@ export default function OnboardingScreen() {
   );
 
   return (
-    <ThemeBackground dismissKeyboardOnPress style={styles.container}>
+    <ThemeBackground
+      dismissKeyboardOnPress
+      style={[styles.container, { paddingTop: insets.top + 10 }]}
+    >
       <IconButton Icon={ArrowLeft} color={colors.icon} onPress={signOut} />
       <View style={styles.content}>
         <View style={styles.heading}>
-          <Text style={styles.title}>{t("onboarding.title")}</Text>
-          <Text style={styles.description}>{t("onboarding.description")}</Text>
+          <ThemedText type="title">{t("onboarding.title")}</ThemedText>
+          <ThemedText style={styles.description}>
+            {t("onboarding.description")}
+          </ThemedText>
         </View>
         <Controller
           control={control}
@@ -133,32 +134,23 @@ export default function OnboardingScreen() {
   );
 }
 
-function createStyles(colors: ThemeColors, topInset: number) {
-  return StyleSheet.create({
-    container: {
-      flex: 1,
-      paddingTop: topInset + 10,
-      paddingHorizontal: 20,
-    },
-    content: {
-      gap: 16,
-      paddingVertical: 16,
-    },
-    heading: {
-      gap: 6,
-    },
-    title: {
-      color: colors.text,
-      fontSize: 24,
-      fontWeight: "bold",
-    },
-    description: {
-      color: colors.text,
-      fontSize: 14,
-      lineHeight: 18,
-    },
-    continueButton: {
-      borderRadius: 50,
-    },
-  });
-}
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  content: {
+    gap: 16,
+    paddingVertical: 16,
+  },
+  heading: {
+    gap: 6,
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 18,
+  },
+  continueButton: {
+    borderRadius: 50,
+  },
+});

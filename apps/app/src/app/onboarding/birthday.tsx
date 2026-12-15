@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import DatePicker from "react-native-date-picker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
@@ -13,6 +13,7 @@ import { IconButton } from "@/components/IconButton";
 import { Input } from "@/components/Input";
 import { Spacer } from "@/components/Spacer";
 import { ThemeBackground } from "@/components/ThemeBackground";
+import { ThemedText } from "@/components/ThemedText";
 import { useCompleteOnboardingMutation } from "@/hooks/mutations/useCompleteOnboardingMutation";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -70,26 +71,10 @@ export default function BirthdayScreen() {
       />
       <View style={styles.content}>
         <View style={styles.heading}>
-          <Text
-            style={[
-              styles.title,
-              {
-                color: colors.text,
-              },
-            ]}
-          >
-            {t("birthday.title")}
-          </Text>
-          <Text
-            style={[
-              styles.description,
-              {
-                color: colors.text,
-              },
-            ]}
-          >
+          <ThemedText type="title">{t("birthday.title")}</ThemedText>
+          <ThemedText style={styles.description}>
             {t("birthday.description")}
-          </Text>
+          </ThemedText>
         </View>
 
         <Pressable
@@ -152,10 +137,6 @@ const styles = StyleSheet.create({
   },
   heading: {
     gap: 6,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
   },
   description: {
     fontSize: 14,

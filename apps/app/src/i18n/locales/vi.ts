@@ -7,6 +7,7 @@ const vi = {
     ok: "Đồng ý",
     cancel: "Hủy",
     save: "Lưu",
+    openSettings: "Mở cài đặt",
   },
 
   auth: {
@@ -64,6 +65,35 @@ const vi = {
   newPost: {
     title: "Bài viết mới",
     prompt: "Tạo một bài viết mới...",
+    placeholder: "Bạn đang nghĩ gì?",
+    post: "Đăng",
+    posting: "Đang đăng...",
+    emptyPost: "Thêm nội dung hoặc chọn media trước khi đăng.",
+    postError: "Không thể tạo bài viết. Vui lòng thử lại.",
+    unsupportedFileType:
+      "Định dạng file không hỗ trợ. Chỉ hỗ trợ JPG, PNG, WEBP, MP4 và MOV.",
+    imageTooLarge: "Mỗi ảnh phải có dung lượng tối đa 10 MB.",
+    videoTooLarge: "Mỗi video phải có dung lượng tối đa 200 MB.",
+    selectImage: "Chọn ảnh hoặc video",
+    photoPermissionTitle: "Cần quyền truy cập thư viện",
+    photoPermissionMessage: "Hãy cho phép truy cập để chọn ảnh hoặc video.",
+    galleryTitle: "Thư viện",
+    recents: "Gần đây",
+    galleryDone: "Xong",
+    limitedMediaAccess:
+      "Threadly chỉ có thể xem những ảnh và video bạn đã chọn.",
+    manageMediaAccess: "Quản lý",
+    selectMorePhotos: "Chọn thêm ảnh",
+    changeMediaSettings: "Thay đổi cài đặt",
+    openCamera: "Mở camera",
+    cameraPermissionTitle: "Cần quyền truy cập camera",
+    cameraPermissionMessage:
+      "Vui lòng cho phép truy cập camera trong Cài đặt để chụp ảnh.",
+    openSettings: "Mở cài đặt",
+    mediaLoadError: "Không thể tải ảnh và video của bạn.",
+    tryAgain: "Thử lại",
+    noMedia: "Không tìm thấy ảnh hoặc video.",
+    removeMedia: "Xóa nội dung",
   },
 
   activity: {
@@ -93,6 +123,13 @@ const vi = {
   drawer: {
     overview: "Tổng quan",
     user: "Người dùng",
+    feeds: "Bảng feed",
+    yourAlgo: "Thuật toán của bạn",
+    forYou: "Dành cho bạn",
+    following: "Đang theo dõi",
+    disappearingPosts: "Bài viết tự hủy",
+    liked: "Đã thích",
+    saved: "Đã lưu",
   },
 
   notFound: {
