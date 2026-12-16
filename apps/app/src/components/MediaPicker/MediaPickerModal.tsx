@@ -613,7 +613,6 @@ export function MediaPickerModal({
             onEndReached={() => void loadMoreAssets()}
             onEndReachedThreshold={0.5}
             contentContainerStyle={styles.grid}
-            ListEmptyComponentStyle={styles.emptyList}
             showsVerticalScrollIndicator={false}
           />
 
@@ -675,14 +674,12 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
   },
-  emptyList: {
-    flexGrow: 1,
-  },
   loadingMore: {
     marginVertical: 20,
   },
   centerContent: {
     flex: 1,
+    flexGrow: 1,
     paddingHorizontal: 28,
     paddingVertical: 80,
     alignItems: "center",
