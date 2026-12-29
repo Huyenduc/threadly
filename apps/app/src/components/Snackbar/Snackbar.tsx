@@ -31,6 +31,15 @@ const STACK_OFFSET = 10;
 const STACK_SCALE_STEP = 0.05;
 const CLOSE_BASE_DURATION = 280;
 const CLOSE_MAX_DURATION = 480;
+const CLOSE_MIN_OPACITY = 0.2;
+
+function getCloseDuration(height: number) {
+  "worklet";
+  return Math.min(
+    CLOSE_MAX_DURATION,
+    Math.round(CLOSE_BASE_DURATION + height * 0.5),
+  );
+}
 
 type Props = SnackbarMeta & {
   id: string;
@@ -76,14 +85,8 @@ export const Snackbar: React.FC<Props> = memo(
     const hasMeasuredHeight = useSharedValue(false);
     const stackIndexSV = useSharedValue(stackIndex);
     const initialized = useSharedValue(false);
-    const willClose = useSharedValue<boolean>(false);
-    const panStartY = useSharedValue<number | null>(null);
-    const panY = useSharedValue<number | null>(null);
-    const panOffset = useDerivedValue(() =>
-      panStartY.value !== null && panY.value !== null
-        ? panY.value - panStartY.value
-        : null,
-    );
+    const willClose = useSharedValue(false);
+    const panOffset = useSharedValue<number | null>(null);
 
     // Snackbar position
     const translateY = useDerivedValue(() => {
@@ -129,14 +132,10 @@ export const Snackbar: React.FC<Props> = memo(
 
       // When closing (via swipe, timer, or close button): always animate to basePosition
       if (willClose.value === true || isOpen === false) {
-        const closeDuration = Math.min(
-          CLOSE_MAX_DURATION,
-          Math.round(CLOSE_BASE_DURATION + snackbarHeight.value * 0.5),
-        );
         return withTiming(
           basePosition,
           {
-            duration: closeDuration,
+            duration: getCloseDuration(snackbarHeight.value),
             easing: Easing.inOut(Easing.cubic),
           },
           (finished) => {
@@ -159,12 +158,12 @@ export const Snackbar: React.FC<Props> = memo(
         Gesture.Pan()
           .enabled(isOpen && stackIndex === 0)
           .activeOffsetY([-10, 10])
-          .onStart((event) => {
+          .onStart(() => {
             scheduleOnRN(pauseTimer, id);
-            panStartY.value = event.absoluteY;
+            panOffset.value = 0;
           })
           .onUpdate((event) => {
-            panY.value = event.absoluteY;
+            panOffset.value = event.translationY;
           })
           .onEnd(() => {
             const shouldClose =
@@ -172,14 +171,14 @@ export const Snackbar: React.FC<Props> = memo(
               (isBottom
                 ? panOffset.value > CLOSE_SWIPE_THRESHOLD
                 : panOffset.value < -CLOSE_SWIPE_THRESHOLD);
-            panStartY.value = null;
-            panY.value = null;
+            panOffset.value = null;
             if (shouldClose) {
               willClose.value = true;
               scheduleOnRN(close, id);
             }
           })
           .onFinalize(() => {
+            panOffset.value = null;
             if (!willClose.value && duration !== Duration.LENGTH_INDEFINITE) {
               scheduleOnRN(resumeTimer, id, duration);
             }
@@ -193,8 +192,6 @@ export const Snackbar: React.FC<Props> = memo(
         close,
         pauseTimer,
         resumeTimer,
-        panStartY,
-        panY,
         panOffset,
         willClose,
       ],
@@ -257,10 +254,25 @@ export const Snackbar: React.FC<Props> = memo(
 
     const opacity = useDerivedValue(() => {
       if (
-        stackIndexSV.value > 0 &&
-        (initialized.value === false || hasMeasuredHeight.value === false)
+        (!isOpen && !initialized.value) ||
+        (stackIndexSV.value > 0 &&
+          (!initialized.value || !hasMeasuredHeight.value))
       ) {
         return 0;
+      }
+      if (panOffset.value !== null) {
+        const dragDistance = Math.max(
+          0,
+          isBottom ? panOffset.value : -panOffset.value,
+        );
+        const progress = Math.min(1, dragDistance / (snackbarHeight.value * 2));
+        return 1 - progress * (1 - CLOSE_MIN_OPACITY);
+      }
+      if (willClose.value || !isOpen) {
+        return withTiming(CLOSE_MIN_OPACITY, {
+          duration: getCloseDuration(snackbarHeight.value),
+          easing: Easing.in(Easing.quad),
+        });
       }
       return withSpring(
         stackIndexSV.value >= MAX_VISIBLE_STACK ? 0 : 1,

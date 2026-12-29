@@ -6,10 +6,16 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
-import { findNodeHandle, TextInput, type TextInputProps } from "react-native";
+import {
+  findNodeHandle,
+  Platform,
+  TextInput,
+  type TextInputProps,
+} from "react-native";
 
 type TextInputFilterModule = {
   setPreventConsecutiveNewlines: (reactTag: number, enabled: boolean) => void;
+  setDisableInternalScroll?: (reactTag: number, disabled: boolean) => void;
 };
 
 export type NativeTextInputProps = TextInputProps & {
@@ -25,6 +31,8 @@ export const NativeTextInput = forwardRef<TextInput, NativeTextInputProps>(
     forwardedRef,
   ) {
     const inputRef = useRef<TextInput>(null);
+    const disableInternalScroll =
+      Platform.OS === "android" && textInputProps.scrollEnabled === false;
 
     useImperativeHandle(forwardedRef, () => inputRef.current as TextInput, []);
 
@@ -40,8 +48,12 @@ export const NativeTextInput = forwardRef<TextInput, NativeTextInputProps>(
           reactTag,
           preventConsecutiveNewlines,
         );
+        textInputFilter.setDisableInternalScroll?.(
+          reactTag,
+          disableInternalScroll,
+        );
       }
-    }, [preventConsecutiveNewlines]);
+    }, [disableInternalScroll, preventConsecutiveNewlines]);
 
     useEffect(() => {
       const frame = requestAnimationFrame(updateNativeFilter);

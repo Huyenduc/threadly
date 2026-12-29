@@ -14,6 +14,10 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+} from "react-native-safe-area-context";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { TabBarProvider } from "@/providers/TabBarProvider";
@@ -39,17 +43,19 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <QueryProvider>
-        <AuthProvider areFontsReady={areFontsLoaded}>
-          <TabBarProvider>
-            <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-              <StatusBar style={isDark ? "light" : "dark"} />
-              <RootLayoutNav />
-              <SnackbarHost />
-            </ThemeProvider>
-          </TabBarProvider>
-        </AuthProvider>
-      </QueryProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <QueryProvider>
+          <AuthProvider areFontsReady={areFontsLoaded}>
+            <TabBarProvider>
+              <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+                <StatusBar style={isDark ? "light" : "dark"} />
+                <RootLayoutNav />
+                <SnackbarHost />
+              </ThemeProvider>
+            </TabBarProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
