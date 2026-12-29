@@ -35,6 +35,7 @@ export function IconButton({
   size = 24,
   style,
   strokeWidth,
+  hitSlop = 10,
   ...pressableProps
 }: IconButtonProps) {
   const { colors } = useTheme();
@@ -54,6 +55,7 @@ export function IconButton({
         { opacity: pressed ? 0.7 : 1 },
         style,
       ]}
+      hitSlop={hitSlop}
     >
       <Icon color={iconColor} size={size} strokeWidth={strokeWidth} />
     </Pressable>

@@ -2,14 +2,20 @@ package expo.modules.textinputfilter
 
 import android.text.InputFilter
 import android.text.Spanned
+import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.TextView
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.uimanager.UIManagerHelper
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.util.WeakHashMap
 
 class TextInputFilterModule : Module() {
+  private val scrollLockListeners =
+    WeakHashMap<TextView, ViewTreeObserver.OnPreDrawListener>()
+
   override fun definition() = ModuleDefinition {
     Name("TextInputFilter")
 
@@ -30,6 +36,49 @@ class TextInputFilterModule : Module() {
             } else {
               filters.toTypedArray()
             }
+        }
+      }
+    }
+
+    Function("setDisableInternalScroll") { reactTag: Int, disabled: Boolean ->
+      val reactContext = appContext.reactContext as? ReactContext
+
+      if (reactContext != null) {
+        UiThreadUtil.runOnUiThread {
+          val view =
+            UIManagerHelper.getUIManagerForReactTag(reactContext, reactTag)
+              ?.resolveView(reactTag) as? TextView ?: return@runOnUiThread
+
+          if (disabled) {
+            if (scrollLockListeners.containsKey(view)) {
+              return@runOnUiThread
+            }
+
+            view.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+              if (scrollY != 0) {
+                view.scrollTo(view.scrollX, 0)
+              }
+            }
+
+            // Keep scrollY at 0 while Fabric catches up with multiline height changes.
+            val listener =
+              ViewTreeObserver.OnPreDrawListener {
+                if (view.scrollY != 0) {
+                  view.scrollTo(view.scrollX, 0)
+                }
+                true
+              }
+
+            view.viewTreeObserver.addOnPreDrawListener(listener)
+            scrollLockListeners[view] = listener
+          } else {
+            view.setOnScrollChangeListener(null as View.OnScrollChangeListener?)
+            val listener = scrollLockListeners.remove(view) ?: return@runOnUiThread
+
+            if (view.viewTreeObserver.isAlive) {
+              view.viewTreeObserver.removeOnPreDrawListener(listener)
+            }
+          }
         }
       }
     }
